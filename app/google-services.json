@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "222455398538",
+    "project_id": "clashive-3c2ac",
+    "storage_bucket": "clashive-3c2ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:222455398538:android:07ec621ac62e5692b56d73",
+        "android_client_info": {
+          "package_name": "com.example.clashive"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "222455398538-hot5mejjf35jnqjjb7i4i6fvk7596881.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.clashive",
+            "certificate_hash": "f7570b8bb70371fe6113b6373974bce20c8083f8"
+          }
+        },
+        {
+          "client_id": "222455398538-bhf51mc164rk0epecv7sa3k7ilbsovdi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDSwb36WYVqqXVg4dT13cNkGB_hg9Y0hI4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "222455398538-bhf51mc164rk0epecv7sa3k7ilbsovdi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

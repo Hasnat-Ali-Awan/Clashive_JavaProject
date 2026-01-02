@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Clashive</string>
+    <string name="back">Back</string>
+    <string name="app_logo">App Logo</string>
+    <string name="google_logo">Google Logo</string>
+    <string name="create_account">Create Account</string>
+    <string name="join_community">Join Clashive community</string>
+    <string name="username">Username</string>
+    <string name="choose_username">Choose a username</string>
+    <string name="email">Email</string>
+    <string name="enter_email">Enter your email</string>
+    <string name="password">Password</string>
+    <string name="create_password">Create a password</string>
+    <string name="pubg_id">PUBG ID</string>
+    <string name="enter_pubg_id">Enter PUBG ID</string>
+    <string name="agree_terms">I agree to Terms and Conditions</string>
+    <string name="btn_create_account">CREATE ACCOUNT</string>
+    <string name="or">OR</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="already_have_account">Already have an account? </string>
+    <string name="sign_in">Sign In</string>
+    <string name="login_title">Login to your account</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="login">LOGIN</string>
+    <string name="dont_have_account">Don\'t have an account? </string>
+    <string name="sign_up">Sign Up</string>
+    
+    <!-- Password Reset Strings -->
+    <string name="error_email_required">Email is required for password reset</string>
+    <string name="error_invalid_email">Please enter a valid email address</string>
+    <string name="reset_link_sent">Reset link sent to your email!</string>
+    <string name="error_reset_failed">Failed to send reset email: %1$s</string>
+</resources>
