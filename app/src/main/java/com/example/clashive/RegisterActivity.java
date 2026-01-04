@@ -149,10 +149,34 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void createNewUser(String uid, String username, String email, String pubgId) {
+        // Create user with Base64 support
         User user = new User(uid, username, email, pubgId);
-        PlayerStats stats = new PlayerStats();
-        FirestoreManager.getDB().collection("users").document(uid).set(user);
-        FirestoreManager.getDB().collection("playerStats").document(uid).set(stats);
+        user.setCountry("Unknown");
+        user.setPhoneNumber("");
+
+        // Create default stats
+        PlayerStats stats = new PlayerStats(uid);
+
+        // Save to Firestore
+        FirestoreManager.getDB().collection("users").document(uid).set(user)
+                .addOnSuccessListener(aVoid -> {
+                    FirestoreManager.getDB().collection("playerStats").document(uid).set(stats)
+                            .addOnSuccessListener(aVoid1 -> {
+                                Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
+                                navigateToHome();
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(this, "Failed to save stats", Toast.LENGTH_SHORT).show();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Failed to save user: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private String getDefaultAvatarUrl(String username) {
+        // Generate a default avatar using DiceBear API
+        return "https://api.dicebear.com/7.x/avataaars/svg?seed=" + username + "&backgroundColor=1a2a3a";
     }
 
     private void signInWithGoogle() {

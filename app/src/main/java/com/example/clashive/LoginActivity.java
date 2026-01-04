@@ -10,8 +10,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
-import android.widget.TextView;
-import android.widget.Toast;
 
 import com.example.clashive.firebase.AuthManager;
 import com.example.clashive.firebase.FirestoreManager;
@@ -55,7 +53,7 @@ public class LoginActivity extends AppCompatActivity {
                         }
                     } catch (ApiException e) {
                         showLoading(false);
-                        Toast.makeText(this, "Google Sign-In failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        showSnackbar(getString(R.string.error_google_fail, e.getMessage()));
                     }
                 } else {
                     showLoading(false);
@@ -95,9 +93,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void setupClickListeners() {
         btnLogin.setOnClickListener(v -> loginWithEmail());
-        findViewById(R.id.tvRegister).setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
-        });
+        findViewById(R.id.tvRegister).setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
         btnGoogleSignIn.setOnClickListener(v -> signInWithGoogle());
         findViewById(R.id.tvForgotPassword).setOnClickListener(v -> showForgotPasswordDialog());
     }
@@ -131,7 +127,7 @@ public class LoginActivity extends AppCompatActivity {
             AuthManager.getAuth().sendPasswordResetEmail(email)
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful()) {
-                            Snackbar.make(findViewById(android.R.id.content), R.string.reset_link_sent, Snackbar.LENGTH_LONG).show();
+                            showSnackbar(getString(R.string.reset_link_sent));
                             dialog.dismiss();
                         } else {
                             String error = task.getException() != null ? task.getException().getMessage() : "Unknown error";
@@ -155,8 +151,8 @@ public class LoginActivity extends AppCompatActivity {
         tilEmail.setError(null);
         tilPassword.setError(null);
 
-        if (email.isEmpty()) { tilEmail.setError("Email required"); return; }
-        if (password.isEmpty()) { tilPassword.setError("Password required"); return; }
+        if (email.isEmpty()) { tilEmail.setError(getString(R.string.error_email_empty)); return; }
+        if (password.isEmpty()) { tilPassword.setError(getString(R.string.error_password_empty)); return; }
 
         showLoading(true);
         AuthManager.getAuth().signInWithEmailAndPassword(email, password)
@@ -167,11 +163,12 @@ public class LoginActivity extends AppCompatActivity {
                         if (user != null && user.isEmailVerified()) {
                             navigateToHome();
                         } else if (user != null) {
-                            Toast.makeText(this, "Please verify email first", Toast.LENGTH_LONG).show();
+                            showSnackbar("Please verify email first");
                             user.sendEmailVerification();
                         }
                     } else {
-                        Toast.makeText(this, "Login Error: " + (task.getException() != null ? task.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
+                        String error = task.getException() != null ? task.getException().getMessage() : "Login failed";
+                        showSnackbar(error);
                     }
                 });
     }
@@ -190,7 +187,7 @@ public class LoginActivity extends AppCompatActivity {
                         checkIfUserExists(AuthManager.getAuth().getCurrentUser());
                     } else {
                         showLoading(false);
-                        Toast.makeText(this, "Auth failed", Toast.LENGTH_SHORT).show();
+                        showSnackbar("Google Auth failed");
                     }
                 });
     }
@@ -212,7 +209,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void createNewUser(FirebaseUser firebaseUser) {
         User user = new User(firebaseUser.getUid(), firebaseUser.getDisplayName(), firebaseUser.getEmail(), "PENDING");
-        PlayerStats stats = new PlayerStats();
+        PlayerStats stats = new PlayerStats(firebaseUser.getUid());
         FirestoreManager.getDB().collection("users").document(firebaseUser.getUid()).set(user);
         FirestoreManager.getDB().collection("playerStats").document(firebaseUser.getUid()).set(stats)
                 .addOnSuccessListener(aVoid -> navigateToHome());
@@ -232,5 +229,9 @@ public class LoginActivity extends AppCompatActivity {
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
         finish();
+    }
+
+    private void showSnackbar(String message) {
+        Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
     }
 }

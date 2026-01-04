@@ -30,4 +30,37 @@
     <string name="error_invalid_email">Please enter a valid email address</string>
     <string name="reset_link_sent">Reset link sent to your email!</string>
     <string name="error_reset_failed">Failed to send reset email: %1$s</string>
+
+    <!-- Home Activity Strings -->
+    <string name="welcome_user">Welcome, %1$s!</string>
+    <string name="pubg_id_format">PUBG ID: %1$s</string>
+    <string name="last_updated_format">Last updated: %1$s</string>
+    <string name="last_updated_never">Last updated: Never</string>
+    <string name="finding_match">Finding match...</string>
+    <string name="logged_out_success">Logged out successfully</string>
+
+    <!-- Profile Strings -->
+    <string name="choose_profile_picture">Choose Profile Picture</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="choose_gallery">Choose from Gallery</string>
+    <string name="updating">Updating...</string>
+    <string name="update_profile">UPDATE PROFILE</string>
+    <string name="profile_updated">Profile Updated!</string>
+    <string name="error_load_profile">Failed to load profile</string>
+    <string name="error_camera">Error starting camera</string>
+    <string name="error_image_load">Error loading image</string>
+    <string name="required">Required</string>
+
+    <!-- Auth Errors -->
+    <string name="error_username_required">Username is required</string>
+    <string name="error_email_empty">Email is required</string>
+    <string name="error_password_empty">Password is required</string>
+    <string name="error_pubg_id_required">PUBG ID is required</string>
+    <string name="error_accept_terms">Please accept terms and conditions</string>
+    <string name="error_verification_sent">Verification email sent!</string>
+    <string name="error_creation_failed">Account creation failed: %1$s</string>
+    <string name="account_created_success">Account created successfully!</string>
+    <string name="error_save_stats">Failed to save player stats</string>
+    <string name="error_save_user">Failed to save user profile: %1$s</string>
+    <string name="error_google_fail">Google sign-in failed: %1$s</string>
 </resources>
