@@ -1,12 +1,19 @@
 package com.example.clashive.firebase;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.clashive.models.PlayerStats;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class StatsRepository {
+    private static final String TAG = "StatsRepository";
     private static StatsRepository instance;
     private final FirebaseFirestore db;
 
@@ -23,50 +30,85 @@ public class StatsRepository {
 
     public LiveData<PlayerStats> getPlayerStats(String userId) {
         MutableLiveData<PlayerStats> statsLiveData = new MutableLiveData<>();
-
-        db.collection("playerStats").document(userId)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (documentSnapshot.exists()) {
-                        statsLiveData.setValue(documentSnapshot.toObject(PlayerStats.class));
+        db.collection("playerStats").document(userId).get()
+                .addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        PlayerStats stats = doc.toObject(PlayerStats.class);
+                        statsLiveData.setValue(stats);
+                        // Auto-repair if critical fields are missing
+                        if (stats != null && (stats.getUsername() == null || stats.getKdRatio() < 0)) {
+                            forceSyncFromUser(userId);
+                        }
                     } else {
+                        // Create default stats if none exist and fetch user info
+                        forceSyncFromUser(userId);
                         statsLiveData.setValue(new PlayerStats(userId));
                     }
                 })
                 .addOnFailureListener(e -> statsLiveData.setValue(null));
-
         return statsLiveData;
     }
 
-    public LiveData<Boolean> updatePlayerStats(PlayerStats stats) {
-        MutableLiveData<Boolean> successLiveData = new MutableLiveData<>();
-        stats.setLastUpdated(new java.util.Date());
+    public void forceSyncFromUser(String userId) {
+        db.collection("users").document(userId).get()
+                .addOnSuccessListener(userDoc -> {
+                    if (userDoc.exists()) {
+                        // We fetch existing stats first to avoid overwriting match data
+                        db.collection("playerStats").document(userId).get().addOnSuccessListener(statDoc -> {
+                            PlayerStats stats;
+                            if (statDoc.exists()) {
+                                stats = statDoc.toObject(PlayerStats.class);
+                            } else {
+                                stats = new PlayerStats(userId);
+                            }
 
-        db.collection("playerStats").document(stats.getUserId())
-                .set(stats)
-                .addOnSuccessListener(aVoid -> successLiveData.setValue(true))
-                .addOnFailureListener(e -> successLiveData.setValue(false));
-
-        return successLiveData;
+                            if (stats != null) {
+                                stats.setUsername(userDoc.getString("username"));
+                                stats.setProfileImageBase64(userDoc.getString("profileImageBase64"));
+                                stats.setProfileImageUrl(userDoc.getString("profileImageUrl"));
+                                
+                                // Save the full object to ensure all fields (kdRatio, winRate, etc.) exist for indexing
+                                db.collection("playerStats").document(userId).set(stats)
+                                        .addOnSuccessListener(aVoid -> Log.d(TAG, "Full stats initialized/synced for: " + userId))
+                                        .addOnFailureListener(e -> Log.e(TAG, "Failed to sync stats", e));
+                            }
+                        });
+                    }
+                });
     }
 
-    public LiveData<Boolean> addMatch(String userId, boolean win, int kills, int deaths, int damage) {
-        MutableLiveData<Boolean> successLiveData = new MutableLiveData<>();
+    public void updatePlayerStats(PlayerStats stats) {
+        db.collection("users").document(stats.getUserId()).get()
+                .addOnSuccessListener(userDoc -> {
+                    if (userDoc.exists()) {
+                        stats.setUsername(userDoc.getString("username"));
+                        stats.setProfileImageBase64(userDoc.getString("profileImageBase64"));
+                        stats.setProfileImageUrl(userDoc.getString("profileImageUrl"));
+                    }
+                    db.collection("playerStats").document(stats.getUserId())
+                            .set(stats, SetOptions.merge());
+                });
+    }
 
-        db.collection("playerStats").document(userId)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    PlayerStats stats = documentSnapshot.exists() ? 
-                            documentSnapshot.toObject(PlayerStats.class) : new PlayerStats(userId);
-                    
+    public void addMatch(String userId, boolean win, int kills, int deaths, int damage) {
+        db.collection("playerStats").document(userId).get()
+                .addOnSuccessListener(doc -> {
+                    PlayerStats stats = doc.exists() ? doc.toObject(PlayerStats.class) : new PlayerStats(userId);
                     if (stats != null) {
                         stats.addMatch(win, kills, deaths, damage);
                         updatePlayerStats(stats);
-                        successLiveData.setValue(true);
                     }
-                })
-                .addOnFailureListener(e -> successLiveData.setValue(false));
+                });
+    }
 
-        return successLiveData;
+    public void syncProfileToStats(String userId, String username, String photoBase64) {
+        db.collection("playerStats").document(userId).get().addOnSuccessListener(doc -> {
+            PlayerStats stats = doc.exists() ? doc.toObject(PlayerStats.class) : new PlayerStats(userId);
+            if (stats != null) {
+                stats.setUsername(username);
+                stats.setProfileImageBase64(photoBase64);
+                db.collection("playerStats").document(userId).set(stats, SetOptions.merge());
+            }
+        });
     }
 }

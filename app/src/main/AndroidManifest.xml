@@ -32,7 +32,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Clashive"
         tools:replace="android:allowBackup"
-        android:requestLegacyExternalStorage="true"> <!-- For Android 10+ storage access -->
+        android:requestLegacyExternalStorage="true">
 
         <!-- Main Activity (Splash Screen) -->
         <activity
@@ -57,19 +57,13 @@
             android:exported="false"
             android:theme="@style/Theme.Clashive" />
 
-        <!-- Home Activity -->
+        <!-- Home Activity (Main Container) -->
         <activity
             android:name=".HomeActivity"
             android:exported="false"
             android:theme="@style/Theme.Clashive" />
 
-        <!-- Profile Activity -->
-        <activity
-            android:name=".ProfileActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Clashive" />
-
-        <!-- Provider for file sharing (required for camera on Android 7+) -->
+        <!-- Provider for file sharing -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
