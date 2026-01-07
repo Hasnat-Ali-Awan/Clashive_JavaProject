@@ -60,7 +60,7 @@ public class HomeActivity extends AppCompatActivity {
                 loadFragment(new TournamentsFragment(), "Tournaments", true);
                 return true;
             } else if (itemId == R.id.nav_leaderboard) {
-                loadFragment(new LeaderboardFragment(), "Leaderboard", true); // Changed to true to show toolbar
+                loadFragment(new LeaderboardFragment(), "Leaderboard", true);
                 return true;
             } else if (itemId == R.id.nav_profile) {
                 loadFragment(new ProfileFragment(), "Profile", true);
@@ -68,6 +68,13 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    /**
+     * Public method to navigate to profile tab from fragments
+     */
+    public void navigateToProfile() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_profile);
     }
 
     private void loadFragment(Fragment fragment, String title, boolean showToolbar) {

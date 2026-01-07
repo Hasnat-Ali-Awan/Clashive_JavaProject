@@ -63,4 +63,7 @@
     <string name="error_save_stats">Failed to save player stats</string>
     <string name="error_save_user">Failed to save user profile: %1$s</string>
     <string name="error_google_fail">Google sign-in failed: %1$s</string>
+    
+    <!-- Tournament Strings -->
+    <string name="host_label">Hosted by: %1$s</string>
 </resources>

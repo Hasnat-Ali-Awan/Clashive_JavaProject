@@ -5,6 +5,7 @@
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Storage permissions for gallery -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
@@ -62,6 +63,15 @@
             android:name=".HomeActivity"
             android:exported="false"
             android:theme="@style/Theme.Clashive" />
+
+        <!-- Firebase Messaging Service -->
+        <service
+            android:name=".firebase.MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
 
         <!-- Provider for file sharing -->
         <provider

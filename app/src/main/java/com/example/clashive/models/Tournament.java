@@ -19,10 +19,14 @@ public class Tournament {
     private Date createdAt;
     private long startTime;
     private String status; // e.g., "Open", "Started", "Finished"
+    private List<Announcement> announcements;
+    private List<Message> messages;
 
     public Tournament() {
         // Required for Firebase
         this.joinedPlayers = new ArrayList<>();
+        this.announcements = new ArrayList<>();
+        this.messages = new ArrayList<>();
     }
 
     public Tournament(String id, String title, String description, String mapName, String rules, 
@@ -40,6 +44,8 @@ public class Tournament {
         this.maxPlayers = maxPlayers;
         this.startTime = startTime;
         this.joinedPlayers = new ArrayList<>();
+        this.announcements = new ArrayList<>();
+        this.messages = new ArrayList<>();
         this.createdAt = new Date();
         this.status = "Open";
     }
@@ -87,7 +93,39 @@ public class Tournament {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
+    public List<Announcement> getAnnouncements() { return announcements; }
+    public void setAnnouncements(List<Announcement> announcements) { this.announcements = announcements; }
+
+    public List<Message> getMessages() { return messages; }
+    public void setMessages(List<Message> messages) { this.messages = messages; }
+
     public boolean isFull() {
         return joinedPlayers != null && joinedPlayers.size() >= maxPlayers;
+    }
+
+    public static class Announcement {
+        public String text;
+        public long timestamp;
+
+        public Announcement() {}
+        public Announcement(String text) {
+            this.text = text;
+            this.timestamp = System.currentTimeMillis();
+        }
+    }
+
+    public static class Message {
+        public String userId;
+        public String userName;
+        public String text;
+        public long timestamp;
+
+        public Message() {}
+        public Message(String userId, String userName, String text) {
+            this.userId = userId;
+            this.userName = userName;
+            this.text = text;
+            this.timestamp = System.currentTimeMillis();
+        }
     }
 }

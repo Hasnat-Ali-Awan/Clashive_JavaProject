@@ -21,6 +21,8 @@ public class TournamentsAdapter extends RecyclerView.Adapter<TournamentsAdapter.
         void onLeaveClick(Tournament tournament);
         void onEditClick(Tournament tournament);
         void onDeleteClick(Tournament tournament);
+        void onPlayersCountClick(Tournament tournament);
+        void onTournamentClick(Tournament tournament);
     }
 
     public TournamentsAdapter(List<Tournament> tournamentList, OnTournamentClickListener listener) {
@@ -81,6 +83,10 @@ public class TournamentsAdapter extends RecyclerView.Adapter<TournamentsAdapter.
             
             int joinedCount = joinedList.size();
             binding.tvPlayerCount.setText("Players: " + joinedCount + "/" + tournament.getMaxPlayers());
+            
+            // Make player count clickable to show joined players
+            binding.tvPlayerCount.setClickable(true);
+            binding.tvPlayerCount.setFocusable(true);
 
             String currentUid = AuthManager.getAuth().getUid();
             if (currentUid == null) currentUid = "";
@@ -113,6 +119,11 @@ public class TournamentsAdapter extends RecyclerView.Adapter<TournamentsAdapter.
             binding.btnLeave.setOnClickListener(v -> { if(listener != null) listener.onLeaveClick(tournament); });
             binding.btnEdit.setOnClickListener(v -> { if(listener != null) listener.onEditClick(tournament); });
             binding.btnDelete.setOnClickListener(v -> { if(listener != null) listener.onDeleteClick(tournament); });
+            binding.tvPlayerCount.setOnClickListener(v -> { if(listener != null) listener.onPlayersCountClick(tournament); });
+            
+            itemView.setOnClickListener(v -> {
+                if (listener != null) listener.onTournamentClick(tournament);
+            });
         }
     }
 }

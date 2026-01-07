@@ -1,22 +1,37 @@
 package com.example.clashive;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.clashive.firebase.AuthManager;
+import com.example.clashive.utils.NetworkUtils;
 import com.google.firebase.auth.FirebaseUser;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final int SPLASH_DELAY = 5000; // 5 seconds
+    private static final int SPLASH_DELAY = 3000;
+
+    private final ActivityResultLauncher<String> requestPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                // We proceed regardless of notification permission, but internet is mandatory
+                startSplashTimer();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +45,45 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Use a Handler to delay the transition to the next screen
+        checkConnectionAndProceed();
+    }
+
+    private void checkConnectionAndProceed() {
+        if (NetworkUtils.isInternetAvailable(this)) {
+            askNotificationPermission();
+        } else {
+            showNoInternetDialog();
+        }
+    }
+
+    private void showNoInternetDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("No Internet Connection")
+                .setMessage("Clashive requires an active internet connection to work. Please turn on your mobile data or Wi-Fi.")
+                .setCancelable(false)
+                .setPositiveButton("Settings", (dialog, which) -> {
+                    startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
+                })
+                .setNegativeButton("Retry", (dialog, which) -> {
+                    checkConnectionAndProceed();
+                })
+                .show();
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED) {
+                startSplashTimer();
+            } else {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        } else {
+            startSplashTimer();
+        }
+    }
+
+    private void startSplashTimer() {
         new Handler(Looper.getMainLooper()).postDelayed(this::checkUserStatus, SPLASH_DELAY);
     }
 
@@ -39,14 +92,21 @@ public class MainActivity extends AppCompatActivity {
         
         Intent intent;
         if (currentUser != null && currentUser.isEmailVerified()) {
-            // User is logged in and verified, go to Home
             intent = new Intent(MainActivity.this, HomeActivity.class);
         } else {
-            // User not logged in or not verified, go to Login
             intent = new Intent(MainActivity.this, LoginActivity.class);
         }
         
         startActivity(intent);
-        finish(); // Close splash screen so user can't go back to it
+        finish();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Re-check connection when user returns from settings
+        if (!NetworkUtils.isInternetAvailable(this)) {
+            // showNoInternetDialog(); // Already shown or will be triggered by Retry
+        }
     }
 }

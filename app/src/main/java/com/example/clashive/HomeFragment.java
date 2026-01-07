@@ -1,6 +1,9 @@
 package com.example.clashive;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.bumptech.glide.Glide;
 import com.example.clashive.databinding.FragmentHomeBinding;
 import com.example.clashive.firebase.AuthManager;
 import com.example.clashive.firebase.StatsRepository;
@@ -40,7 +44,16 @@ public class HomeFragment extends Fragment {
         userRepository = UserRepository.getInstance();
         statsRepository = StatsRepository.getInstance();
 
+        setupClickListeners();
         loadUserData();
+    }
+
+    private void setupClickListeners() {
+        binding.ivProfileBadge.setOnClickListener(v -> {
+            if (getActivity() instanceof HomeActivity) {
+                ((HomeActivity) getActivity()).navigateToProfile();
+            }
+        });
     }
 
     private void loadUserData() {
@@ -62,6 +75,27 @@ public class HomeFragment extends Fragment {
         binding.tvWelcome.setText(getString(R.string.welcome_user, user.getUsername()));
         binding.tvUsername.setText(user.getUsername());
         binding.tvPubgId.setText(getString(R.string.pubg_id_format, user.getPubgId()));
+
+        // Load profile image
+        if (user.getProfileImageBase64() != null && !user.getProfileImageBase64().isEmpty()) {
+            try {
+                byte[] decodedBytes = Base64.decode(user.getProfileImageBase64(), Base64.DEFAULT);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+                binding.ivProfileBadge.setImageBitmap(bitmap);
+            } catch (Exception e) {
+                loadDefaultImage(user);
+            }
+        } else {
+            loadDefaultImage(user);
+        }
+    }
+
+    private void loadDefaultImage(User user) {
+        Glide.with(this)
+                .load(user.getBestProfileImage())
+                .placeholder(R.drawable.ic_profile)
+                .circleCrop()
+                .into(binding.ivProfileBadge);
     }
 
     private void updateStatsUI(PlayerStats stats) {

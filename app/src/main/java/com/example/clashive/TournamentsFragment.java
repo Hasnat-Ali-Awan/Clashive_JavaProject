@@ -12,10 +12,13 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.clashive.databinding.DialogTournamentPlayersBinding;
 import com.example.clashive.databinding.FragmentTournamentsBinding;
 import com.example.clashive.firebase.AuthManager;
 import com.example.clashive.firebase.FirestoreManager;
 import com.example.clashive.models.Tournament;
+import com.example.clashive.models.User;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.Query;
@@ -67,6 +70,16 @@ public class TournamentsFragment extends Fragment {
             public void onDeleteClick(Tournament tournament) {
                 showDeleteConfirmation(tournament);
             }
+
+            @Override
+            public void onPlayersCountClick(Tournament tournament) {
+                showJoinedPlayers(tournament);
+            }
+
+            @Override
+            public void onTournamentClick(Tournament tournament) {
+                openTournamentDetail(tournament.getId());
+            }
         });
         binding.rvTournaments.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvTournaments.setAdapter(adapter);
@@ -80,7 +93,6 @@ public class TournamentsFragment extends Fragment {
         if (binding == null) return;
         binding.progressBar.setVisibility(View.VISIBLE);
         
-        // Use a simple query first to avoid index crashes while the composite index builds
         FirestoreManager.getDB().collection("tournaments")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
@@ -89,7 +101,6 @@ public class TournamentsFragment extends Fragment {
                     
                     if (error != null) {
                         if (error.getCode() == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
-                            // This means index is building. Fallback to unsorted to prevent crash.
                             fetchUnsortedTournaments();
                         } else {
                             Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
@@ -111,7 +122,6 @@ public class TournamentsFragment extends Fragment {
                     if (binding == null) return;
                     tournamentList = value.toObjects(Tournament.class);
                     adapter.updateList(tournamentList);
-                    Toast.makeText(getContext(), "Rankings index is building... showing unsorted list.", Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -143,6 +153,72 @@ public class TournamentsFragment extends Fragment {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private void showJoinedPlayers(Tournament tournament) {
+        List<String> playerIds = tournament.getJoinedPlayers();
+        if (playerIds == null || playerIds.isEmpty()) {
+            Toast.makeText(getContext(), "No players joined yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        DialogTournamentPlayersBinding dialogBinding = DialogTournamentPlayersBinding.inflate(getLayoutInflater());
+        dialog.setContentView(dialogBinding.getRoot());
+
+        dialogBinding.tvDialogTitle.setText("Players Joined (" + playerIds.size() + ")");
+        dialogBinding.playersProgressBar.setVisibility(View.VISIBLE);
+
+        List<User> joinedUsers = new ArrayList<>();
+        TournamentPlayersAdapter playersAdapter = new TournamentPlayersAdapter(joinedUsers, user -> {
+            dialog.dismiss();
+            openUserProfile(user.getUid());
+        });
+
+        dialogBinding.rvJoinedPlayers.setLayoutManager(new LinearLayoutManager(getContext()));
+        dialogBinding.rvJoinedPlayers.setAdapter(playersAdapter);
+
+        for (String uid : playerIds) {
+            FirestoreManager.getDB().collection("users").document(uid).get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            User user = documentSnapshot.toObject(User.class);
+                            if (user != null) {
+                                joinedUsers.add(user);
+                                playersAdapter.updateList(new ArrayList<>(joinedUsers));
+                            }
+                        }
+                        if (joinedUsers.size() >= playerIds.size()) {
+                            dialogBinding.playersProgressBar.setVisibility(View.GONE);
+                        }
+                    });
+        }
+        
+        dialog.show();
+    }
+
+    private void openUserProfile(String userId) {
+        ProfileFragment fragment = new ProfileFragment();
+        Bundle args = new Bundle();
+        args.putString("userId", userId);
+        fragment.setArguments(args);
+
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.nav_host_fragment, fragment)
+                .addToBackStack(null)
+                .commit();
+    }
+
+    private void openTournamentDetail(String tournamentId) {
+        TournamentDetailFragment fragment = new TournamentDetailFragment();
+        Bundle args = new Bundle();
+        args.putString("tournamentId", tournamentId);
+        fragment.setArguments(args);
+
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.nav_host_fragment, fragment)
+                .addToBackStack(null)
+                .commit();
     }
 
     private void showDeleteConfirmation(Tournament tournament) {

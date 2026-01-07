@@ -41,7 +41,8 @@ import java.util.Map;
 public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
-    private String currentUserId;
+    private String profileUserId;
+    private boolean isCurrentUser;
     private File tempImageFile;
     private Uri selectedImageUri;
 
@@ -68,23 +69,60 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        loadCurrentUser();
+        if (getArguments() != null && getArguments().containsKey("userId")) {
+            profileUserId = getArguments().getString("userId");
+        } else {
+            FirebaseUser currentUser = AuthManager.getAuth().getCurrentUser();
+            if (currentUser != null) {
+                profileUserId = currentUser.getUid();
+            }
+        }
+
+        String currentUid = AuthManager.getAuth().getUid();
+        isCurrentUser = profileUserId != null && profileUserId.equals(currentUid);
+
+        setupUIForProfileType();
+        loadUserData();
         setupClickListeners();
     }
 
-    private void setupClickListeners() {
-        binding.btnUpdate.setOnClickListener(v -> updateProfile());
-        binding.btnLogout.setOnClickListener(v -> logoutUser());
-        binding.btnChangePhoto.setOnClickListener(v -> openGallery());
-        binding.btnDeleteAccount.setOnClickListener(v -> showDeleteConfirmation());
+    private void setupUIForProfileType() {
+        if (isCurrentUser) {
+            binding.btnUpdate.setVisibility(View.VISIBLE);
+            binding.btnLogout.setVisibility(View.VISIBLE);
+            binding.btnDeleteAccount.setVisibility(View.VISIBLE);
+            binding.btnChangePhoto.setVisibility(View.VISIBLE);
+            binding.etUsername.setEnabled(true);
+            binding.etPubgId.setEnabled(true);
+            // Email is usually kept read-only or handled separately
+            binding.etEmail.setEnabled(false);
+        } else {
+            binding.btnUpdate.setVisibility(View.GONE);
+            binding.btnLogout.setVisibility(View.GONE);
+            binding.btnDeleteAccount.setVisibility(View.GONE);
+            binding.btnChangePhoto.setVisibility(View.GONE);
+            binding.etUsername.setEnabled(false);
+            binding.etPubgId.setEnabled(false);
+            binding.etEmail.setEnabled(false);
+            
+            // Optionally change title or add a back button if needed, 
+            // but usually handled by fragment manager
+        }
     }
 
-    private void loadCurrentUser() {
-        FirebaseUser firebaseUser = AuthManager.getAuth().getCurrentUser();
-        if (firebaseUser == null) return;
+    private void setupClickListeners() {
+        if (isCurrentUser) {
+            binding.btnUpdate.setOnClickListener(v -> updateProfile());
+            binding.btnLogout.setOnClickListener(v -> logoutUser());
+            binding.btnChangePhoto.setOnClickListener(v -> openGallery());
+            binding.btnDeleteAccount.setOnClickListener(v -> showDeleteConfirmation());
+        }
+    }
 
-        currentUserId = firebaseUser.getUid();
-        FirestoreManager.getDB().collection("users").document(currentUserId)
+    private void loadUserData() {
+        if (profileUserId == null) return;
+
+        FirestoreManager.getDB().collection("users").document(profileUserId)
                 .get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (isAdded() && documentSnapshot.exists()) {
@@ -103,7 +141,7 @@ public class ProfileFragment extends Fragment {
             loadBase64Image(user.getProfileImageBase64());
         } else {
             Glide.with(this)
-                    .load(user.getProfileImageUrl())
+                    .load(user.getBestProfileImage())
                     .placeholder(R.drawable.ic_profile)
                     .circleCrop()
                     .into(binding.ivProfile);
@@ -185,10 +223,10 @@ public class ProfileFragment extends Fragment {
             updates.put("hasProfileImage", true);
         }
 
-        FirestoreManager.getDB().collection("users").document(currentUserId)
+        FirestoreManager.getDB().collection("users").document(profileUserId)
                 .update(updates)
                 .addOnSuccessListener(aVoid -> {
-                    StatsRepository.getInstance().syncProfileToStats(currentUserId, username, base64Image);
+                    StatsRepository.getInstance().syncProfileToStats(profileUserId, username, base64Image);
                     if (isAdded()) {
                         showSnackbar("Profile Updated!");
                         binding.btnUpdate.setEnabled(true);
@@ -205,7 +243,6 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showDeleteConfirmation() {
-        // Fixed: Removed the missing style reference
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Delete Account?")
                 .setMessage("This action is permanent and will delete all your match history and stats. Are you sure?")
@@ -218,11 +255,9 @@ public class ProfileFragment extends Fragment {
         FirebaseUser user = AuthManager.getAuth().getCurrentUser();
         if (user == null) return;
 
-        // 1. Delete Firestore Data
-        FirestoreManager.getDB().collection("users").document(currentUserId).delete();
-        FirestoreManager.getDB().collection("playerStats").document(currentUserId).delete();
+        FirestoreManager.getDB().collection("users").document(profileUserId).delete();
+        FirestoreManager.getDB().collection("playerStats").document(profileUserId).delete();
 
-        // 2. Delete Auth Account
         user.delete().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 logoutUser();

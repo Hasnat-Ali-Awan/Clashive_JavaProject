@@ -209,6 +209,13 @@ public class LoginActivity extends AppCompatActivity {
 
     private void createNewUser(FirebaseUser firebaseUser) {
         User user = new User(firebaseUser.getUid(), firebaseUser.getDisplayName(), firebaseUser.getEmail(), "PENDING");
+        
+        // Fetch Google profile picture if available
+        if (firebaseUser.getPhotoUrl() != null) {
+            user.setProfileImageUrl(firebaseUser.getPhotoUrl().toString());
+            user.setHasProfileImage(true);
+        }
+
         PlayerStats stats = new PlayerStats(firebaseUser.getUid());
         FirestoreManager.getDB().collection("users").document(firebaseUser.getUid()).set(user);
         FirestoreManager.getDB().collection("playerStats").document(firebaseUser.getUid()).set(stats)

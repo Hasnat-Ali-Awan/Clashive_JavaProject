@@ -4,9 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="0dp"
+    android:layout_marginVertical="10dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="8dp"
     app:cardBackgroundColor="#1E293B">
 
     <LinearLayout
@@ -28,7 +28,7 @@
                 android:layout_weight="1"
                 android:text="Tournament Name"
                 android:textColor="#F8FAFC"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:fontFamily="sans-serif-black" />
 
             <TextView
@@ -37,16 +37,16 @@
                 android:layout_height="wrap_content"
                 android:text="ERANGEL"
                 android:textColor="#38BDF8"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
-                android:background="#16314D"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp" />
+                android:background="@drawable/bg_badge_blue"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp" />
             
             <ImageButton
                 android:id="@+id/btnDelete"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_delete"
@@ -60,7 +60,7 @@
             android:layout_height="wrap_content"
             android:text="By: MasterPlayer"
             android:textColor="#94A3B8"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:layout_marginTop="4dp" />
 
         <!-- Prize & Rules Summary -->
@@ -68,7 +68,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="16dp"
+            android:background="#0F172A"
+            android:padding="12dp"
+            android:backgroundTint="#334155"
+            android:elevation="0dp">
 
             <TextView
                 android:id="@+id/tvPrizePool"
@@ -76,7 +80,7 @@
                 android:layout_height="wrap_content"
                 android:text="🏆 Prize: 100 UC"
                 android:textColor="#F59E0B"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -86,7 +90,7 @@
                 android:text="Rules: No Emulators, Mobile only."
                 android:textColor="#CBD5E1"
                 android:textSize="13sp"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:maxLines="2"
                 android:ellipsize="end" />
         </LinearLayout>
@@ -95,17 +99,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:gravity="center_vertical">
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/tvPlayerCount"
-                android:layout_width="0dp"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="Players: 12/50"
                 android:textColor="#38BDF8"
-                android:textStyle="bold" />
+                android:textSize="12sp"
+                app:strokeColor="#38BDF8"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_myplaces"
+                app:iconSize="16dp"
+                app:iconPadding="4dp"
+                app:iconTint="#38BDF8" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnJoin"
