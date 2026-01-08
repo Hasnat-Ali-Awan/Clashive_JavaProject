@@ -66,4 +66,7 @@
     
     <!-- Tournament Strings -->
     <string name="host_label">Hosted by: %1$s</string>
+    <!-- Your other strings -->
+
+    <string name="players_joined_count">Players Joined: %1$d</string>
 </resources>

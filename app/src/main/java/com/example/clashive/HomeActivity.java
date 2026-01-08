@@ -3,11 +3,11 @@ package com.example.clashive;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -27,8 +27,8 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         binding.getRoot().setOnApplyWindowInsetsListener((v, insets) -> {
-            WindowInsets systemInsets = (WindowInsets) insets;
-            int statusBarHeight = systemInsets.getSystemWindowInsetTop();
+            WindowInsetsCompat insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets);
+            int statusBarHeight = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars()).top;
             
             View spacer = binding.statusBarSpacer;
             ViewGroup.LayoutParams params = spacer.getLayoutParams();
@@ -40,10 +40,17 @@ public class HomeActivity extends AppCompatActivity {
 
         setupNavigation();
         setupBackPressed();
+        setupNotifications();
 
         if (savedInstanceState == null) {
             loadFragment(new HomeFragment(), "Clashive", false);
         }
+    }
+
+    private void setupNotifications() {
+        binding.ivNotifications.setOnClickListener(v -> {
+            loadFragment(new NotificationsFragment(), "Notifications", true);
+        });
     }
 
     private void setupNavigation() {
@@ -70,9 +77,6 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Public method to navigate to profile tab from fragments
-     */
     public void navigateToProfile() {
         binding.bottomNavigation.setSelectedItemId(R.id.nav_profile);
     }
@@ -81,6 +85,7 @@ public class HomeActivity extends AppCompatActivity {
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.nav_host_fragment, fragment)
+                .addToBackStack(null)
                 .commit();
         
         binding.tvToolbarTitle.setText(title);

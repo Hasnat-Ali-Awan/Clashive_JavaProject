@@ -14,8 +14,11 @@ public class Tournament {
     private String prizeRunnerUp;
     private String creatorId;
     private String creatorName;
-    private int maxPlayers;
+    private int maxPlayers; // or max squads
     private List<String> joinedPlayers;
+    private List<String> joinedSquadIds; // New field for Squads
+    private String type; // "Solo", "Duo", or "Squad"
+    private String bannerUrl; // URL for the tournament banner image
     private Date createdAt;
     private long startTime;
     private String status; // e.g., "Open", "Started", "Finished"
@@ -23,15 +26,16 @@ public class Tournament {
     private List<Message> messages;
 
     public Tournament() {
-        // Required for Firebase
         this.joinedPlayers = new ArrayList<>();
+        this.joinedSquadIds = new ArrayList<>();
         this.announcements = new ArrayList<>();
         this.messages = new ArrayList<>();
+        this.type = "Solo";
     }
 
     public Tournament(String id, String title, String description, String mapName, String rules, 
                       String prizeWinner, String prizeRunnerUp, String creatorId, String creatorName, 
-                      int maxPlayers, long startTime) {
+                      int maxPlayers, long startTime, String type) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -43,7 +47,9 @@ public class Tournament {
         this.creatorName = creatorName;
         this.maxPlayers = maxPlayers;
         this.startTime = startTime;
+        this.type = type != null ? type : "Solo";
         this.joinedPlayers = new ArrayList<>();
+        this.joinedSquadIds = new ArrayList<>();
         this.announcements = new ArrayList<>();
         this.messages = new ArrayList<>();
         this.createdAt = new Date();
@@ -84,6 +90,15 @@ public class Tournament {
     public List<String> getJoinedPlayers() { return joinedPlayers; }
     public void setJoinedPlayers(List<String> joinedPlayers) { this.joinedPlayers = joinedPlayers; }
 
+    public List<String> getJoinedSquadIds() { return joinedSquadIds; }
+    public void setJoinedSquadIds(List<String> joinedSquadIds) { this.joinedSquadIds = joinedSquadIds; }
+
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+
+    public String getBannerUrl() { return bannerUrl; }
+    public void setBannerUrl(String bannerUrl) { this.bannerUrl = bannerUrl; }
+
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
 
@@ -100,6 +115,9 @@ public class Tournament {
     public void setMessages(List<Message> messages) { this.messages = messages; }
 
     public boolean isFull() {
+        if ("Squad".equalsIgnoreCase(type)) {
+            return joinedSquadIds != null && joinedSquadIds.size() >= maxPlayers;
+        }
         return joinedPlayers != null && joinedPlayers.size() >= maxPlayers;
     }
 

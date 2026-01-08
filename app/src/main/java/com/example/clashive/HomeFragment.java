@@ -54,6 +54,13 @@ public class HomeFragment extends Fragment {
                 ((HomeActivity) getActivity()).navigateToProfile();
             }
         });
+
+        binding.ivHomeNotifications.setOnClickListener(v -> {
+            getParentFragmentManager().beginTransaction()
+                    .replace(R.id.nav_host_fragment, new NotificationsFragment())
+                    .addToBackStack(null)
+                    .commit();
+        });
     }
 
     private void loadUserData() {

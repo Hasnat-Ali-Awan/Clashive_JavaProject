@@ -21,6 +21,7 @@ import com.example.clashive.models.User;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ public class TournamentsFragment extends Fragment {
     private FragmentTournamentsBinding binding;
     private TournamentsAdapter adapter;
     private List<Tournament> tournamentList;
+    private ListenerRegistration tournamentListener;
 
     @Nullable
     @Override
@@ -53,7 +55,12 @@ public class TournamentsFragment extends Fragment {
         adapter = new TournamentsAdapter(tournamentList, new TournamentsAdapter.OnTournamentClickListener() {
             @Override
             public void onJoinClick(Tournament tournament) {
-                joinTournament(tournament);
+                // If it's a squad/duo tournament, navigate to detail to show squad options
+                if (!"Solo".equalsIgnoreCase(tournament.getType())) {
+                    openTournamentDetail(tournament.getId());
+                } else {
+                    joinTournament(tournament);
+                }
             }
 
             @Override
@@ -93,7 +100,7 @@ public class TournamentsFragment extends Fragment {
         if (binding == null) return;
         binding.progressBar.setVisibility(View.VISIBLE);
         
-        FirestoreManager.getDB().collection("tournaments")
+        tournamentListener = FirestoreManager.getDB().collection("tournaments")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
                     if (binding == null) return;
@@ -103,7 +110,7 @@ public class TournamentsFragment extends Fragment {
                         if (error.getCode() == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
                             fetchUnsortedTournaments();
                         } else {
-                            Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                            if (isAdded()) Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                         }
                         return;
                     }
@@ -136,12 +143,16 @@ public class TournamentsFragment extends Fragment {
 
         FirestoreManager.getDB().collection("tournaments").document(tournament.getId())
                 .update("joinedPlayers", FieldValue.arrayUnion(uid))
-                .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "Joined Tournament!", Toast.LENGTH_SHORT).show());
+                .addOnSuccessListener(aVoid -> {
+                    if (isAdded()) Toast.makeText(getContext(), "Joined Tournament!", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void leaveTournament(Tournament tournament) {
         String uid = AuthManager.getAuth().getUid();
         if (uid == null) return;
+
+        if (getContext() == null) return;
 
         new AlertDialog.Builder(getContext())
                 .setTitle("Leave Tournament")
@@ -149,7 +160,9 @@ public class TournamentsFragment extends Fragment {
                 .setPositiveButton("Leave", (dialog, which) -> {
                     FirestoreManager.getDB().collection("tournaments").document(tournament.getId())
                             .update("joinedPlayers", FieldValue.arrayRemove(uid))
-                            .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "You left the tournament", Toast.LENGTH_SHORT).show());
+                            .addOnSuccessListener(aVoid -> {
+                                if (isAdded()) Toast.makeText(getContext(), "You left the tournament", Toast.LENGTH_SHORT).show();
+                            });
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -166,7 +179,7 @@ public class TournamentsFragment extends Fragment {
         DialogTournamentPlayersBinding dialogBinding = DialogTournamentPlayersBinding.inflate(getLayoutInflater());
         dialog.setContentView(dialogBinding.getRoot());
 
-        dialogBinding.tvDialogTitle.setText("Players Joined (" + playerIds.size() + ")");
+        dialogBinding.tvDialogTitle.setText(getString(R.string.players_joined_count, playerIds.size()));
         dialogBinding.playersProgressBar.setVisibility(View.VISIBLE);
 
         List<User> joinedUsers = new ArrayList<>();
@@ -222,13 +235,16 @@ public class TournamentsFragment extends Fragment {
     }
 
     private void showDeleteConfirmation(Tournament tournament) {
+        if (getContext() == null) return;
         new AlertDialog.Builder(getContext())
                 .setTitle("Delete Tournament")
                 .setMessage("Are you sure you want to permanently delete this tournament?")
                 .setPositiveButton("Delete", (dialog, which) -> {
                     FirestoreManager.getDB().collection("tournaments").document(tournament.getId())
                             .delete()
-                            .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "Tournament deleted", Toast.LENGTH_SHORT).show());
+                            .addOnSuccessListener(aVoid -> {
+                                if (isAdded()) Toast.makeText(getContext(), "Tournament deleted", Toast.LENGTH_SHORT).show();
+                            });
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -249,6 +265,9 @@ public class TournamentsFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (tournamentListener != null) {
+            tournamentListener.remove();
+        }
         super.onDestroyView();
         binding = null;
     }

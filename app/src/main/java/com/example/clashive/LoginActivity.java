@@ -199,12 +199,29 @@ public class LoginActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         DocumentSnapshot document = task.getResult();
                         if (document != null && document.exists()) {
-                            navigateToHome();
+                            // User exists, check if we need to update info
+                            updateExistingUserIfNeeded(firebaseUser, document.toObject(User.class));
                         } else {
                             createNewUser(firebaseUser);
                         }
                     }
                 });
+    }
+
+    private void updateExistingUserIfNeeded(FirebaseUser firebaseUser, User existingUser) {
+        if (existingUser == null) { navigateToHome(); return; }
+
+        // Only update image from Google if user HAS NO profile image at all
+        boolean hasAnyImage = (existingUser.getProfileImageBase64() != null && !existingUser.getProfileImageBase64().isEmpty())
+                || (existingUser.getProfileImageUrl() != null && !existingUser.getProfileImageUrl().isEmpty());
+
+        if (!hasAnyImage && firebaseUser.getPhotoUrl() != null) {
+            FirestoreManager.getDB().collection("users").document(firebaseUser.getUid())
+                    .update("profileImageUrl", firebaseUser.getPhotoUrl().toString(), "hasProfileImage", true)
+                    .addOnCompleteListener(task -> navigateToHome());
+        } else {
+            navigateToHome();
+        }
     }
 
     private void createNewUser(FirebaseUser firebaseUser) {

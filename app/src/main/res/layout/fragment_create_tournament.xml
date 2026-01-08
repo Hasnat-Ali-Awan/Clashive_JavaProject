@@ -35,6 +35,43 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
+                <!-- Image Selection Section -->
+                <FrameLayout
+                    android:id="@+id/layoutBannerSelection"
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_marginBottom="24dp"
+                    android:background="@drawable/bg_join_notice">
+
+                    <ImageView
+                        android:id="@+id/ivSelectedBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutPlaceholder"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@android:drawable/ic_menu_gallery"
+                            app:tint="#64748B" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Tap to select banner"
+                            android:textColor="#64748B" />
+                    </LinearLayout>
+                </FrameLayout>
+
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
@@ -47,6 +84,24 @@
                         android:id="@+id/etTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="#F8FAFC" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Tournament Type Dropdown -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="Tournament Type (Solo/Duo/Squad)"
+                    android:textColorHint="#94A3B8"
+                    app:boxStrokeColor="#38BDF8">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/autoCompleteType"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
                         android:textColor="#F8FAFC" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -73,7 +128,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:hint="Max Players"
+                    android:hint="Max Players/Squads"
                     android:textColorHint="#94A3B8"
                     app:boxStrokeColor="#38BDF8">
 

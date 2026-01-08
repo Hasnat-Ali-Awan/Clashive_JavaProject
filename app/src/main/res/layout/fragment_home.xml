@@ -43,6 +43,16 @@
                     android:letterSpacing="0.2" />
             </LinearLayout>
 
+            <!-- Notifications Icon -->
+            <ImageView
+                android:id="@+id/ivHomeNotifications"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="16dp"
+                android:padding="4dp"
+                android:src="@android:drawable/ic_popup_reminder"
+                app:tint="#94A3B8" />
+
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivProfileBadge"
                 android:layout_width="40dp"
