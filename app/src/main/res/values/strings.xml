@@ -69,4 +69,39 @@
     <!-- Your other strings -->
 
     <string name="players_joined_count">Players Joined: %1$d</string>
+
+    <!-- UI Strings -->
+    <string name="app_tagline">DOMINATE THE FIELD</string>
+    <string name="welcome_back">Welcome back,</string>
+    <string name="career_stats">CAREER STATS</string>
+    <string name="kd_ratio">K/D RATIO</string>
+    <string name="wins">WINS</string>
+    <string name="matches">MATCHES</string>
+    <string name="rank">RANK</string>
+    <string name="sync_active">Sync Active • Just now</string>
+    <string name="join">JOIN</string>
+    <string name="leave">LEAVE</string>
+    <string name="edit">EDIT</string>
+    
+    <!-- Profile UI Strings -->
+    <string name="level_label">LEVEL</string>
+    <string name="credits_label">CREDITS</string>
+    <string name="elite_command">ELITE COMMAND</string>
+    <string name="edit_personal_identity">Edit Personal Identity</string>
+    <string name="security_protocol">Security Protocol</string>
+    <string name="tournament_details">Tournament Details</string>
+    <string name="winner_prize">Winner Prize</string>
+    <string name="slots">Slots</string>
+    <string name="entry_fee">Entry Fee</string>
+    <string name="rules_header">📜 Rules</string>
+    <string name="description_header">ℹ️ Description</string>
+    <string name="announcements_header">📢 Announcements</string>
+    <string name="live_discussion_header">💬 Live Discussion</string>
+    <string name="no_announcements">No announcements yet.</string>
+    <string name="no_messages">No messages yet.</string>
+    <string name="type_message_hint">Type a message...</string>
+    <string name="join_to_chat">Join the tournament to chat</string>
+    <string name="add">Add</string>
+    <string name="disconnect_session">DISCONNECT SESSION</string>
+    <string name="terminate_account">TERMINATE ACCOUNT</string>
 </resources>

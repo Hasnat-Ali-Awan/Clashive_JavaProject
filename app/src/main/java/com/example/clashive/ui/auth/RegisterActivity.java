@@ -1,4 +1,4 @@
-package com.example.clashive;
+package com.example.clashive.ui.auth;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -11,7 +11,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.example.clashive.R;
 import com.example.clashive.firebase.AuthManager;
+import com.example.clashive.ui.home.HomeActivity;
 import com.example.clashive.firebase.FirestoreManager;
 import com.example.clashive.models.PlayerStats;
 import com.example.clashive.models.User;
@@ -29,7 +31,6 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.airbnb.lottie.LottieAnimationView;
-
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -60,8 +61,7 @@ public class RegisterActivity extends AppCompatActivity {
                 } else {
                     showLoading(false);
                 }
-            }
-    );
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -120,13 +120,29 @@ public class RegisterActivity extends AppCompatActivity {
         tilPubgId.setError(null);
 
         boolean isValid = true;
-        if (username.isEmpty()) { tilUsername.setError("Username is required"); isValid = false; }
-        if (email.isEmpty()) { tilEmail.setError("Email is required"); isValid = false; }
-        if (password.isEmpty()) { tilPassword.setError("Password is required"); isValid = false; }
-        if (pubgId.isEmpty()) { tilPubgId.setError("PUBG ID is required"); isValid = false; }
-        if (!cbTerms.isChecked()) { Toast.makeText(this, "Please accept terms", Toast.LENGTH_SHORT).show(); isValid = false; }
+        if (username.isEmpty()) {
+            tilUsername.setError("Username is required");
+            isValid = false;
+        }
+        if (email.isEmpty()) {
+            tilEmail.setError("Email is required");
+            isValid = false;
+        }
+        if (password.isEmpty()) {
+            tilPassword.setError("Password is required");
+            isValid = false;
+        }
+        if (pubgId.isEmpty()) {
+            tilPubgId.setError("PUBG ID is required");
+            isValid = false;
+        }
+        if (!cbTerms.isChecked()) {
+            Toast.makeText(this, "Please accept terms", Toast.LENGTH_SHORT).show();
+            isValid = false;
+        }
 
-        if (!isValid) return;
+        if (!isValid)
+            return;
 
         showLoading(true);
         AuthManager.getAuth().createUserWithEmailAndPassword(email, password)
@@ -143,7 +159,9 @@ public class RegisterActivity extends AppCompatActivity {
                         });
                     } else {
                         showLoading(false);
-                        Toast.makeText(this, "Failed: " + (task.getException() != null ? task.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
+                        Toast.makeText(this,
+                                "Failed: " + (task.getException() != null ? task.getException().getMessage() : ""),
+                                Toast.LENGTH_LONG).show();
                     }
                 });
     }
@@ -207,7 +225,8 @@ public class RegisterActivity extends AppCompatActivity {
                         if (document != null && document.exists()) {
                             navigateToHome();
                         } else {
-                            createNewUser(firebaseUser.getUid(), firebaseUser.getDisplayName(), firebaseUser.getEmail(), "PENDING");
+                            createNewUser(firebaseUser.getUid(), firebaseUser.getDisplayName(), firebaseUser.getEmail(),
+                                    "PENDING");
                             navigateToHome();
                         }
                     }
@@ -217,7 +236,10 @@ public class RegisterActivity extends AppCompatActivity {
     private void showLoading(boolean show) {
         if (loadingAnimation != null) {
             loadingAnimation.setVisibility(show ? View.VISIBLE : View.GONE);
-            if (show) loadingAnimation.playAnimation(); else loadingAnimation.pauseAnimation();
+            if (show)
+                loadingAnimation.playAnimation();
+            else
+                loadingAnimation.pauseAnimation();
         }
         findViewById(R.id.btnRegister).setEnabled(!show);
         btnGoogleSignIn.setEnabled(!show);

@@ -1,4 +1,4 @@
-package com.example.clashive;
+package com.example.clashive.ui.home;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -14,14 +14,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
+import com.example.clashive.R;
 import com.example.clashive.databinding.FragmentHomeBinding;
 import com.example.clashive.firebase.AuthManager;
-import com.example.clashive.firebase.StatsRepository;
-import com.example.clashive.firebase.UserRepository;
 import com.example.clashive.models.PlayerStats;
 import com.example.clashive.models.User;
+import com.example.clashive.ui.notifications.NotificationsFragment;
+import com.example.clashive.viewmodels.HomeViewModel;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.text.SimpleDateFormat;
@@ -30,12 +32,12 @@ import java.util.Locale;
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
-    private UserRepository userRepository;
-    private StatsRepository statsRepository;
+    private HomeViewModel viewModel;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         binding = FragmentHomeBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -52,44 +54,33 @@ public class HomeFragment extends Fragment {
             return insets;
         });
 
-        userRepository = UserRepository.getInstance();
-        statsRepository = StatsRepository.getInstance();
+        viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
         setupClickListeners();
-        loadUserData();
+        setupObservers();
+
+        FirebaseUser currentUser = AuthManager.getAuth().getCurrentUser();
+        if (currentUser != null) {
+            binding.lottieLoading.setVisibility(View.VISIBLE);
+            viewModel.loadDashboard(currentUser.getUid());
+        }
+    }
+
+    private void setupObservers() {
+        viewModel.getUser().observe(getViewLifecycleOwner(), this::updateUserUI);
+        viewModel.getStats().observe(getViewLifecycleOwner(), this::updateStatsUI);
     }
 
     private void setupClickListeners() {
         binding.ivProfileBadge.setOnClickListener(v -> {
-            if (getActivity() instanceof HomeActivity) {
-                ((HomeActivity) getActivity()).navigateToProfile();
-            }
-        });
-
-        binding.ivHomeNotifications.setOnClickListener(v -> {
-            getParentFragmentManager().beginTransaction()
-                    .replace(R.id.nav_host_fragment, new NotificationsFragment())
-                    .addToBackStack(null)
-                    .commit();
-        });
-    }
-
-    private void loadUserData() {
-        FirebaseUser firebaseUser = AuthManager.getAuth().getCurrentUser();
-        if (firebaseUser == null) return;
-
-        String userId = firebaseUser.getUid();
-
-        userRepository.getUser(userId).observe(getViewLifecycleOwner(), user -> {
-            if (user != null) updateUserUI(user);
-        });
-
-        statsRepository.getPlayerStats(userId).observe(getViewLifecycleOwner(), stats -> {
-            if (stats != null) updateStatsUI(stats);
+            androidx.navigation.Navigation.findNavController(v).navigate(R.id.nav_profile);
         });
     }
 
     private void updateUserUI(User user) {
+        if (binding == null)
+            return;
+        binding.lottieLoading.setVisibility(View.GONE);
         binding.tvWelcome.setText(getString(R.string.welcome_user, user.getUsername()));
         binding.tvUsername.setText(user.getUsername());
         binding.tvPubgId.setText(getString(R.string.pubg_id_format, user.getPubgId()));
@@ -108,6 +99,8 @@ public class HomeFragment extends Fragment {
     }
 
     private void loadDefaultImage(User user) {
+        if (binding == null)
+            return;
         Glide.with(this)
                 .load(user.getBestProfileImage())
                 .placeholder(R.drawable.ic_profile)
@@ -116,6 +109,8 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateStatsUI(PlayerStats stats) {
+        if (binding == null)
+            return;
         binding.tvKdRatio.setText(String.format(Locale.getDefault(), "%.2f", stats.getKdRatio()));
         binding.tvMatches.setText(String.valueOf(stats.getTotalMatches()));
         binding.tvWins.setText(String.valueOf(stats.getWins()));

@@ -1,4 +1,4 @@
-package com.example.clashive;
+package com.example.clashive.ui.profile;
 
 import android.content.Context;
 import android.content.Intent;
@@ -18,15 +18,17 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
-import com.example.clashive.ai.GroqManager;
+import com.example.clashive.R;
 import com.example.clashive.databinding.FragmentProfileBinding;
 import com.example.clashive.firebase.AuthManager;
-import com.example.clashive.firebase.FirestoreManager;
-import com.example.clashive.firebase.StatsRepository;
+import com.example.clashive.firebase.UserRepository;
 import com.example.clashive.models.PlayerStats;
 import com.example.clashive.models.User;
+import com.example.clashive.ui.auth.LoginActivity;
+import com.example.clashive.viewmodels.ProfileViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -41,18 +43,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
+    private ProfileViewModel viewModel;
+
     private String profileUserId;
     private boolean isCurrentUser;
     private File tempImageFile;
-    private User currentUserData;
-    private final GroqManager groqManager = new GroqManager();
 
     private static final int MAX_IMAGE_SIZE = 500;
     private static final int COMPRESSION_QUALITY = 70;
@@ -63,12 +63,12 @@ public class ProfileFragment extends Fragment {
                 if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null) {
                     copyGalleryImageToTempFile(result.getData().getData());
                 }
-            }
-    );
+            });
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         binding = FragmentProfileBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -76,6 +76,8 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
 
         if (getArguments() != null && getArguments().containsKey("userId")) {
             profileUserId = getArguments().getString("userId");
@@ -90,9 +92,13 @@ public class ProfileFragment extends Fragment {
         isCurrentUser = profileUserId != null && profileUserId.equals(currentUid);
 
         setupUIForProfileType();
-        loadUserData();
-        loadPlayerStats();
+        setupObservers();
         setupClickListeners();
+
+        if (profileUserId != null) {
+            binding.lottieLoading.setVisibility(View.VISIBLE);
+            viewModel.loadUser(profileUserId);
+        }
     }
 
     private void setupUIForProfileType() {
@@ -103,6 +109,12 @@ public class ProfileFragment extends Fragment {
             binding.layoutEditProfile.setVisibility(View.GONE);
             binding.layoutSecurity.setVisibility(View.GONE);
         }
+    }
+
+    private void setupObservers() {
+        viewModel.getUser().observe(getViewLifecycleOwner(), this::displayUserData);
+        viewModel.getStats().observe(getViewLifecycleOwner(), this::updateStatsDisplay);
+        viewModel.getToastMessage().observe(getViewLifecycleOwner(), this::showSnackbar);
     }
 
     private void setupClickListeners() {
@@ -117,7 +129,9 @@ public class ProfileFragment extends Fragment {
 
     private void showEditProfileDialog() {
         Context context = getContext();
-        if (currentUserData == null || context == null) return;
+        User currentUserData = viewModel.getUser().getValue();
+        if (currentUserData == null || context == null)
+            return;
 
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
         builder.setTitle("Elite Profile Editor");
@@ -158,41 +172,39 @@ public class ProfileFragment extends Fragment {
         btnAI.setStrokeWidth(2);
         btnAI.setStrokeColor(android.content.res.ColorStateList.valueOf(0x44FFFFFF));
         btnAI.setCornerRadius(16);
-        
+
         LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         btnParams.setMargins(0, 40, 0, 0);
         btnAI.setLayoutParams(btnParams);
         layout.addView(btnAI);
 
+        com.airbnb.lottie.LottieAnimationView lottieAi = new com.airbnb.lottie.LottieAnimationView(context);
+        lottieAi.setAnimation(R.raw.loading_gaming);
+        lottieAi.setRepeatCount(com.airbnb.lottie.LottieDrawable.INFINITE);
+        lottieAi.playAnimation();
+        lottieAi.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lottieParams = new LinearLayout.LayoutParams(150, 150);
+        lottieParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        lottieAi.setLayoutParams(lottieParams);
+        layout.addView(lottieAi);
+
+        // Observe AI generation
+        viewModel.isAiLoading().observe(getViewLifecycleOwner(), loading -> {
+            btnAI.setEnabled(!loading);
+            btnAI.setText(loading ? "Summoning AI..." : "GENERATE AI BIO");
+            lottieAi.setVisibility(loading ? View.VISIBLE : View.GONE);
+        });
+
+        viewModel.getAiGeneratedBio().observe(getViewLifecycleOwner(), bio -> {
+            if (bio != null)
+                etBio.setText(bio);
+        });
+
         btnAI.setOnClickListener(v -> {
-            btnAI.setEnabled(false);
-            btnAI.setText("Summoning AI...");
             String name = etName.getText() != null ? etName.getText().toString() : "";
             String id = etId.getText() != null ? etId.getText().toString() : "";
-            groqManager.generateGamingBio(name, id, new GroqManager.GroqCallback() {
-                @Override
-                public void onSuccess(String response) {
-                    if (isAdded()) {
-                        requireActivity().runOnUiThread(() -> {
-                            etBio.setText(response);
-                            btnAI.setEnabled(true);
-                            btnAI.setText("GENERATE AI BIO");
-                        });
-                    }
-                }
-
-                @Override
-                public void onFailure(Exception e) {
-                    if (isAdded()) {
-                        requireActivity().runOnUiThread(() -> {
-                            showSnackbar("AI Protocol Offline");
-                            btnAI.setEnabled(true);
-                            btnAI.setText("GENERATE AI BIO");
-                        });
-                    }
-                }
-            });
+            viewModel.generateAiBio(name, id);
         });
 
         builder.setView(layout);
@@ -200,42 +212,18 @@ public class ProfileFragment extends Fragment {
             String newName = etName.getText() != null ? etName.getText().toString().trim() : "";
             String newId = etId.getText() != null ? etId.getText().toString().trim() : "";
             String newBio = etBio.getText() != null ? etBio.getText().toString().trim() : "";
-            
+
             if (!newName.isEmpty() && !newId.isEmpty()) {
-                updateProfileData(newName, newId, newBio, null);
+                viewModel.updateProfile(newName, newId, newBio, null);
             }
         });
         builder.setNegativeButton("Cancel", null);
         builder.show();
     }
 
-    private void loadUserData() {
-        if (profileUserId == null) return;
-
-        FirestoreManager.getDB().collection("users").document(profileUserId)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (isAdded() && documentSnapshot.exists()) {
-                        currentUserData = documentSnapshot.toObject(User.class);
-                        if (currentUserData != null) displayUserData(currentUserData);
-                    }
-                });
-    }
-
-    private void loadPlayerStats() {
-        if (profileUserId == null) return;
-
-        FirestoreManager.getDB().collection("playerStats").document(profileUserId)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (isAdded() && documentSnapshot.exists()) {
-                        PlayerStats stats = documentSnapshot.toObject(PlayerStats.class);
-                        if (stats != null) updateStatsDisplay(stats);
-                    }
-                });
-    }
-
     private void updateStatsDisplay(PlayerStats stats) {
+        if (stats == null)
+            return;
         int level = (stats.getTotalMatches() / 5) + 1;
         int credits = stats.getTotalMatches() * 10;
 
@@ -245,9 +233,12 @@ public class ProfileFragment extends Fragment {
     }
 
     private void displayUserData(User user) {
+        if (user == null)
+            return;
+        binding.lottieLoading.setVisibility(View.GONE);
         binding.tvDisplayUsername.setText(user.getUsername());
         binding.tvDisplayEmail.setText(user.getEmail());
-        
+
         if (user.getBio() != null && !user.getBio().isEmpty()) {
             binding.tvDisplayBio.setText(user.getBio());
         } else {
@@ -257,12 +248,16 @@ public class ProfileFragment extends Fragment {
         if (user.getProfileImageBase64() != null && !user.getProfileImageBase64().isEmpty()) {
             loadBase64Image(user.getProfileImageBase64());
         } else {
-            Glide.with(this)
-                    .load(user.getBestProfileImage())
-                    .placeholder(R.drawable.ic_profile)
-                    .circleCrop()
-                    .into(binding.ivProfile);
+            loadDefaultImage(user);
         }
+    }
+
+    private void loadDefaultImage(User user) {
+        Glide.with(this)
+                .load(user.getBestProfileImage())
+                .placeholder(R.drawable.ic_profile)
+                .circleCrop()
+                .into(binding.ivProfile);
     }
 
     private void loadBase64Image(String base64String) {
@@ -285,13 +280,15 @@ public class ProfileFragment extends Fragment {
         try {
             tempImageFile = createTempImageFile();
             try (InputStream is = requireContext().getContentResolver().openInputStream(galleryUri);
-                 FileOutputStream os = new FileOutputStream(tempImageFile)) {
+                    FileOutputStream os = new FileOutputStream(tempImageFile)) {
                 if (is != null) {
                     byte[] buffer = new byte[1024];
                     int len;
-                    while ((len = is.read(buffer)) > 0) os.write(buffer, 0, len);
+                    while ((len = is.read(buffer)) > 0)
+                        os.write(buffer, 0, len);
                 }
             }
+            // Show preview immediately
             Glide.with(this).load(Uri.fromFile(tempImageFile)).circleCrop().into(binding.ivProfile);
             processAndUploadPhoto();
         } catch (Exception e) {
@@ -306,61 +303,35 @@ public class ProfileFragment extends Fragment {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             resized.compress(Bitmap.CompressFormat.JPEG, COMPRESSION_QUALITY, baos);
             String base64String = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT);
-            updateProfileData(currentUserData.getUsername(), currentUserData.getPubgId(), currentUserData.getBio(), base64String);
+
+            User u = viewModel.getUser().getValue();
+            if (u != null) {
+                viewModel.updateProfile(u.getUsername(), u.getPubgId(), u.getBio(), base64String);
+            }
         } catch (Exception e) {
             showSnackbar("Failed to process image");
         }
-    }
-
-    private void updateProfileData(String username, String pubgId, String bio, String base64Image) {
-        Map<String, Object> updates = new HashMap<>();
-        updates.put("username", username);
-        updates.put("pubgId", pubgId);
-        updates.put("bio", bio);
-        updates.put("updatedAt", new Date());
-
-        if (base64Image != null) {
-            updates.put("profileImageBase64", base64Image);
-            updates.put("hasProfileImage", true);
-        }
-
-        FirestoreManager.getDB().collection("users").document(profileUserId)
-                .update(updates)
-                .addOnSuccessListener(aVoid -> {
-                    StatsRepository.getInstance().syncProfileToStats(profileUserId, username, base64Image);
-                    if (isAdded()) {
-                        showSnackbar("Profile Updated!");
-                        loadUserData();
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    if (isAdded()) showSnackbar("Update failed");
-                });
     }
 
     private void showDeleteConfirmation() {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Terminate Account?")
                 .setMessage("This action is permanent and will delete all your data. Proceed?")
-                .setPositiveButton("TERMINATE", (dialog, which) -> deleteAccount())
+                .setPositiveButton("TERMINATE", (dialog, which) -> {
+                    viewModel.deleteAccount(new UserRepository.RepositoryCallback() {
+                        @Override
+                        public void onSuccess() {
+                            logoutUser();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            showSnackbar("Error: " + message);
+                        }
+                    });
+                })
                 .setNegativeButton("CANCEL", null)
                 .show();
-    }
-
-    private void deleteAccount() {
-        FirebaseUser user = AuthManager.getAuth().getCurrentUser();
-        if (user == null) return;
-
-        FirestoreManager.getDB().collection("users").document(profileUserId).delete();
-        FirestoreManager.getDB().collection("playerStats").document(profileUserId).delete();
-
-        user.delete().addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                logoutUser();
-            } else {
-                showSnackbar("Error: Re-authenticate to terminate account.");
-            }
-        });
     }
 
     private void logoutUser() {
@@ -377,7 +348,8 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showSnackbar(String message) {
-        if (getView() != null) Snackbar.make(getView(), message, Snackbar.LENGTH_LONG).show();
+        if (getView() != null && message != null)
+            Snackbar.make(getView(), message, Snackbar.LENGTH_LONG).show();
     }
 
     @Override

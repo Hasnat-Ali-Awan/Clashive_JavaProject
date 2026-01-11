@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_home">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.example.clashive.ui.home.HomeFragment"
+        android:label="Clashive"
+        tools:layout="@layout/fragment_home" />
+
+    <fragment
+        android:id="@+id/nav_tournaments"
+        android:name="com.example.clashive.ui.tournament.TournamentsFragment"
+        android:label="Tournaments"
+        tools:layout="@layout/fragment_tournaments" />
+
+    <fragment
+        android:id="@+id/nav_leaderboard"
+        android:name="com.example.clashive.ui.leaderboard.LeaderboardFragment"
+        android:label="Leaderboard"
+        tools:layout="@layout/fragment_leaderboard" />
+
+    <fragment
+        android:id="@+id/nav_profile"
+        android:name="com.example.clashive.ui.profile.ProfileFragment"
+        android:label="Profile"
+        tools:layout="@layout/fragment_profile">
+        <argument
+            android:name="userId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_tournament_detail"
+        android:name="com.example.clashive.ui.tournament.TournamentDetailFragment"
+        android:label="Tournament Details"
+        tools:layout="@layout/fragment_tournament_detail">
+        <argument
+            android:name="tournamentId"
+            app:argType="string"
+            app:nullable="false" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_create_tournament"
+        android:name="com.example.clashive.ui.tournament.CreateTournamentFragment"
+        android:label="Create Tournament"
+        tools:layout="@layout/fragment_create_tournament">
+        <argument
+            android:name="tournamentId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_notifications"
+        android:name="com.example.clashive.ui.notifications.NotificationsFragment"
+        android:label="NOTIFICATIONS"
+        tools:layout="@layout/fragment_notifications" />
+
+</navigation>

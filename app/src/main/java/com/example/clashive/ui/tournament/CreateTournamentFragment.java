@@ -1,4 +1,6 @@
-package com.example.clashive;
+package com.example.clashive.ui.tournament;
+
+import com.example.clashive.R;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -43,12 +45,12 @@ public class CreateTournamentFragment extends Fragment {
                 if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null) {
                     processSelectedImage(result.getData().getData());
                 }
-            }
-    );
+            });
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         binding = FragmentCreateTournamentBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -61,12 +63,14 @@ public class CreateTournamentFragment extends Fragment {
     }
 
     private void setupDropdowns() {
-        String[] modes = {"Solo", "Duo", "Squad"};
-        ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, modes);
+        String[] modes = { "Solo", "Duo", "Squad" };
+        ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_dropdown_item, modes);
         binding.autoCompleteType.setAdapter(modeAdapter);
 
-        String[] maps = {"Erangel", "Miramar", "Sanhok", "Vikendi", "Livik"};
-        ArrayAdapter<String> mapAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, maps);
+        String[] maps = { "Erangel", "Miramar", "Sanhok", "Vikendi", "Livik" };
+        ArrayAdapter<String> mapAdapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_dropdown_item, maps);
         binding.autoCompleteMap.setAdapter(mapAdapter);
     }
 
@@ -106,39 +110,57 @@ public class CreateTournamentFragment extends Fragment {
         groqManager.generateTournamentTitle(mode, new GroqManager.GroqCallback() {
             @Override
             public void onSuccess(String response) {
-                if (isAdded()) requireActivity().runOnUiThread(() -> binding.etTitle.setText(response));
+                if (isAdded())
+                    requireActivity().runOnUiThread(() -> binding.etTitle.setText(response));
             }
-            @Override public void onFailure(Exception e) {}
+
+            @Override
+            public void onFailure(Exception e) {
+            }
         });
     }
 
     private void generateAIRules() {
         String title = binding.etTitle.getText().toString();
         String mode = binding.autoCompleteType.getText().toString();
-        if (title.isEmpty()) { Toast.makeText(getContext(), "Enter Title First", Toast.LENGTH_SHORT).show(); return; }
-        
+        if (title.isEmpty()) {
+            Toast.makeText(getContext(), "Enter Title First", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         Toast.makeText(getContext(), "AI Drafting Rules...", Toast.LENGTH_SHORT).show();
         groqManager.generateTournamentRules(title, mode, "", new GroqManager.GroqCallback() {
             @Override
             public void onSuccess(String response) {
-                if (isAdded()) requireActivity().runOnUiThread(() -> binding.etRules.setText(response));
+                if (isAdded())
+                    requireActivity().runOnUiThread(() -> binding.etRules.setText(response));
             }
-            @Override public void onFailure(Exception e) {}
+
+            @Override
+            public void onFailure(Exception e) {
+            }
         });
     }
 
     private void generateAIDesc() {
         String title = binding.etTitle.getText().toString();
         String mode = binding.autoCompleteType.getText().toString();
-        if (title.isEmpty()) { Toast.makeText(getContext(), "Enter Title First", Toast.LENGTH_SHORT).show(); return; }
-        
+        if (title.isEmpty()) {
+            Toast.makeText(getContext(), "Enter Title First", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         Toast.makeText(getContext(), "AI Writing Description...", Toast.LENGTH_SHORT).show();
         groqManager.generateTournamentDescription(title, mode, new GroqManager.GroqCallback() {
             @Override
             public void onSuccess(String response) {
-                if (isAdded()) requireActivity().runOnUiThread(() -> binding.etDescription.setText(response));
+                if (isAdded())
+                    requireActivity().runOnUiThread(() -> binding.etDescription.setText(response));
             }
-            @Override public void onFailure(Exception e) {}
+
+            @Override
+            public void onFailure(Exception e) {
+            }
         });
     }
 
@@ -176,11 +198,36 @@ public class CreateTournamentFragment extends Fragment {
         binding.btnSave.setEnabled(false);
         FirestoreManager.getDB().collection("tournaments").document(tournamentId).set(t)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(getContext(), "Published!", Toast.LENGTH_SHORT).show();
-                    requireActivity().getSupportFragmentManager().popBackStack();
+                    // Play confetti animation
+                    binding.lottieConfetti.setVisibility(View.VISIBLE);
+                    binding.lottieConfetti.playAnimation();
+                    binding.lottieConfetti.addAnimatorListener(new android.animation.Animator.AnimatorListener() {
+                        @Override
+                        public void onAnimationStart(android.animation.Animator animation) {
+                        }
+
+                        @Override
+                        public void onAnimationEnd(android.animation.Animator animation) {
+                            if (isAdded()) {
+                                requireActivity().getSupportFragmentManager().popBackStack();
+                            }
+                        }
+
+                        @Override
+                        public void onAnimationCancel(android.animation.Animator animation) {
+                        }
+
+                        @Override
+                        public void onAnimationRepeat(android.animation.Animator animation) {
+                        }
+                    });
+                    Toast.makeText(getContext(), "Tournament Published!", Toast.LENGTH_SHORT).show();
                 });
     }
 
     @Override
-    public void onDestroyView() { super.onDestroyView(); binding = null; }
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 }

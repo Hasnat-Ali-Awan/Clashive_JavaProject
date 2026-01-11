@@ -1,4 +1,4 @@
-package com.example.clashive;
+package com.example.clashive.ui.auth;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -11,7 +11,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 
+import com.example.clashive.R;
 import com.example.clashive.firebase.AuthManager;
+import com.example.clashive.ui.home.HomeActivity;
+import com.example.clashive.ui.home.MainActivity;
 import com.example.clashive.firebase.FirestoreManager;
 import com.example.clashive.models.PlayerStats;
 import com.example.clashive.models.User;
@@ -40,7 +43,7 @@ public class LoginActivity extends AppCompatActivity {
     private LottieAnimationView loadingAnimation;
 
     private GoogleSignInClient mGoogleSignInClient;
-    
+
     private final ActivityResultLauncher<Intent> googleSignInLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -58,8 +61,7 @@ public class LoginActivity extends AppCompatActivity {
                 } else {
                     showLoading(false);
                 }
-            }
-    );
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,7 +95,8 @@ public class LoginActivity extends AppCompatActivity {
 
     private void setupClickListeners() {
         btnLogin.setOnClickListener(v -> loginWithEmail());
-        findViewById(R.id.tvRegister).setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
+        findViewById(R.id.tvRegister)
+                .setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
         btnGoogleSignIn.setOnClickListener(v -> signInWithGoogle());
         findViewById(R.id.tvForgotPassword).setOnClickListener(v -> showForgotPasswordDialog());
     }
@@ -106,7 +109,7 @@ public class LoginActivity extends AppCompatActivity {
         TextInputEditText etResetEmail = view.findViewById(R.id.etResetEmail);
         TextInputLayout tilResetEmail = view.findViewById(R.id.tilResetEmail);
 
-        builder.setPositiveButton("Send Link", null); 
+        builder.setPositiveButton("Send Link", null);
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
 
         AlertDialog dialog = builder.create();
@@ -114,7 +117,7 @@ public class LoginActivity extends AppCompatActivity {
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String email = (etResetEmail.getText() != null) ? etResetEmail.getText().toString().trim() : "";
-            
+
             if (email.isEmpty()) {
                 tilResetEmail.setError(getString(R.string.error_email_required));
                 return;
@@ -130,7 +133,8 @@ public class LoginActivity extends AppCompatActivity {
                             showSnackbar(getString(R.string.reset_link_sent));
                             dialog.dismiss();
                         } else {
-                            String error = task.getException() != null ? task.getException().getMessage() : "Unknown error";
+                            String error = task.getException() != null ? task.getException().getMessage()
+                                    : "Unknown error";
                             tilResetEmail.setError(String.format(getString(R.string.error_reset_failed), error));
                         }
                     });
@@ -151,8 +155,14 @@ public class LoginActivity extends AppCompatActivity {
         tilEmail.setError(null);
         tilPassword.setError(null);
 
-        if (email.isEmpty()) { tilEmail.setError(getString(R.string.error_email_empty)); return; }
-        if (password.isEmpty()) { tilPassword.setError(getString(R.string.error_password_empty)); return; }
+        if (email.isEmpty()) {
+            tilEmail.setError(getString(R.string.error_email_empty));
+            return;
+        }
+        if (password.isEmpty()) {
+            tilPassword.setError(getString(R.string.error_password_empty));
+            return;
+        }
 
         showLoading(true);
         AuthManager.getAuth().signInWithEmailAndPassword(email, password)
@@ -209,10 +219,14 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void updateExistingUserIfNeeded(FirebaseUser firebaseUser, User existingUser) {
-        if (existingUser == null) { navigateToHome(); return; }
+        if (existingUser == null) {
+            navigateToHome();
+            return;
+        }
 
         // Only update image from Google if user HAS NO profile image at all
-        boolean hasAnyImage = (existingUser.getProfileImageBase64() != null && !existingUser.getProfileImageBase64().isEmpty())
+        boolean hasAnyImage = (existingUser.getProfileImageBase64() != null
+                && !existingUser.getProfileImageBase64().isEmpty())
                 || (existingUser.getProfileImageUrl() != null && !existingUser.getProfileImageUrl().isEmpty());
 
         if (!hasAnyImage && firebaseUser.getPhotoUrl() != null) {
@@ -226,7 +240,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void createNewUser(FirebaseUser firebaseUser) {
         User user = new User(firebaseUser.getUid(), firebaseUser.getDisplayName(), firebaseUser.getEmail(), "PENDING");
-        
+
         // Fetch Google profile picture if available
         if (firebaseUser.getPhotoUrl() != null) {
             user.setProfileImageUrl(firebaseUser.getPhotoUrl().toString());
@@ -242,7 +256,10 @@ public class LoginActivity extends AppCompatActivity {
     private void showLoading(boolean isLoading) {
         if (loadingAnimation != null) {
             loadingAnimation.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-            if (isLoading) loadingAnimation.playAnimation(); else loadingAnimation.pauseAnimation();
+            if (isLoading)
+                loadingAnimation.playAnimation();
+            else
+                loadingAnimation.pauseAnimation();
         }
         btnLogin.setEnabled(!isLoading);
         btnGoogleSignIn.setEnabled(!isLoading);

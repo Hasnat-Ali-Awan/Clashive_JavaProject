@@ -84,7 +84,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Syncing..."
-        android:textColor="#888888"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -102,7 +102,7 @@
         app:cardElevation="0dp"
         app:cardBackgroundColor="@android:color/transparent"
         app:strokeWidth="2dp"
-        app:strokeColor="#33FFFFFF"
+        app:strokeColor="@color/glass_stroke"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
@@ -116,7 +116,7 @@
                 android:layout_height="4dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="12dp"
-                android:background="#44FFFFFF" />
+                android:background="@color/glass_stroke" />
 
             <include
                 android:id="@+id/myPositionItem"
@@ -128,7 +128,7 @@
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:indeterminateTint="#FFFFFF"
+        android:indeterminateTint="@color/neon_blue"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

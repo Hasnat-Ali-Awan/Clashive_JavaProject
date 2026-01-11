@@ -71,4 +71,35 @@ public class UserRepository {
 
         return existsLiveData;
     }
+
+    // Callback interface for async operations
+    public interface RepositoryCallback {
+        void onSuccess();
+
+        void onError(String message);
+    }
+
+    public void updateProfile(User user, RepositoryCallback callback) {
+        user.setUpdatedAt(new java.util.Date());
+        db.collection("users").document(user.getUid())
+                .set(user)
+                .addOnSuccessListener(aVoid -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    public void deleteUser(String userId, RepositoryCallback callback) {
+        // Delete user data from Firestore
+        db.collection("users").document(userId).delete();
+        db.collection("playerStats").document(userId).delete();
+
+        // Auth deletion should be handled by the caller (ViewModel/AuthManager)
+        // usually,
+        // to handle re-auth requirements, but we can try here if Auth is accessible.
+        // For better separation, Repo handles Data, ViewModel handles Auth flow or Repo
+        // uses AuthManager.
+        // Let's assume ViewModel handles Auth deletion after Data deletion success, or
+        // we do it here.
+        // Based on previous code in Fragment, data was deleted first.
+        callback.onSuccess();
+    }
 }

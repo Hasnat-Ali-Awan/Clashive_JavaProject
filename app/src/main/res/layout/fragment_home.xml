@@ -11,62 +11,10 @@
         android:layout_height="0dp"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/homeHeader"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="16dp"
-        app:layout_constraintTop_toBottomOf="@id/homeStatusBarSpacer">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CLASHIVE"
-                android:textColor="#FFFFFF"
-                android:textSize="26sp"
-                android:fontFamily="sans-serif-black"
-                android:letterSpacing="0.05" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="DOMINATE THE FIELD"
-                android:textColor="#38BDF8"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.2" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/ivHomeNotifications"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="16dp"
-            android:src="@android:drawable/ic_popup_reminder"
-            app:tint="#FFFFFF" />
-
-        <de.hdodenhof.circleimageview.CircleImageView
-            android:id="@+id/ivProfileBadge"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:src="@drawable/ic_profile"
-            app:civ_border_color="#33FFFFFF"
-            app:civ_border_width="2dp" />
-    </LinearLayout>
-
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/homeHeader"
+        app:layout_constraintTop_toBottomOf="@id/homeStatusBarSpacer"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
@@ -76,42 +24,64 @@
             android:paddingHorizontal="24dp"
             android:paddingBottom="40dp">
 
-            <TextView
-                android:id="@+id/tvWelcome"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Welcome back,"
-                android:textColor="#94A3B8"
-                android:textSize="16sp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="32dp">
 
-            <TextView
-                android:id="@+id/tvUsername"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Soldier"
-                android:textColor="#FFFFFF"
-                android:textSize="32sp"
-                android:fontFamily="sans-serif-black" />
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/ivProfileBadge"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_marginEnd="16dp"
+                    android:src="@drawable/ic_profile"
+                    app:civ_border_color="#33FFFFFF"
+                    app:civ_border_width="2dp" />
 
-            <TextView
-                android:id="@+id/tvPubgId"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="ID: --"
-                android:textColor="#38BDF8"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvWelcome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/welcome_back"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvUsername"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Soldier"
+                        android:textColor="@color/white"
+                        android:textSize="24sp"
+                        android:fontFamily="sans-serif-black" />
+
+                    <TextView
+                        android:id="@+id/tvPubgId"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="ID: --"
+                        android:textColor="@color/neon_blue"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.05" />
+                </LinearLayout>
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
                 android:layout_marginBottom="12dp"
-                android:text="CAREER STATS"
-                android:textColor="#FFFFFF"
+                android:text="@string/career_stats"
+                android:textColor="@color/white"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="0.2" />
@@ -131,9 +101,9 @@
                     android:layout_margin="8dp"
                     app:cardCornerRadius="32dp"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="#B31A2A3A"
+                    app:cardBackgroundColor="@color/card_bg_glass"
                     app:strokeWidth="1.5dp"
-                    app:strokeColor="#1AFFFFFF">
+                    app:strokeColor="@color/stroke_glass">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -145,14 +115,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="4.82"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:textSize="32sp"
                             android:fontFamily="sans-serif-black" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="K/D RATIO"
-                            android:textColor="#94A3B8"
+                            android:text="@string/kd_ratio"
+                            android:textColor="@color/text_secondary"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.1" />
@@ -181,14 +151,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="128"
-                            android:textColor="#FFD700"
+                            android:textColor="@color/cyber_green"
                             android:textSize="32sp"
                             android:fontFamily="sans-serif-black" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="WINS"
-                            android:textColor="#94A3B8"
+                            android:text="@string/wins"
+                            android:textColor="@color/text_secondary"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.1" />
@@ -217,14 +187,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="542"
-                            android:textColor="#A855F7"
+                            android:textColor="@color/neon_purple"
                             android:textSize="32sp"
                             android:fontFamily="sans-serif-black" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="MATCHES"
-                            android:textColor="#94A3B8"
+                            android:text="@string/matches"
+                            android:textColor="@color/text_secondary"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.1" />
@@ -253,14 +223,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="ACE"
-                            android:textColor="#38BDF8"
+                            android:textColor="@color/neon_blue"
                             android:textSize="20sp"
                             android:fontFamily="sans-serif-black" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="RANK"
-                            android:textColor="#94A3B8"
+                            android:text="@string/rank"
+                            android:textColor="@color/text_secondary"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.1" />
@@ -274,12 +244,25 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:layout_marginTop="40dp"
-                android:text="Sync Active • Just now"
+                android:text="@string/sync_active"
                 android:textColor="#44FFFFFF"
                 android:textSize="11sp"
                 android:letterSpacing="0.1" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/lottieLoading"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:visibility="gone"
+        app:lottie_rawRes="@raw/loading_gaming"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

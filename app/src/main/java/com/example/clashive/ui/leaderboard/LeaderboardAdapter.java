@@ -1,4 +1,5 @@
-package com.example.clashive;
+package com.example.clashive.ui.leaderboard;
+import com.example.clashive.R;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;

@@ -1,4 +1,4 @@
-package com.example.clashive;
+package com.example.clashive.ui.tournament;
 
 import android.app.AlertDialog;
 import android.graphics.Bitmap;
@@ -15,41 +15,40 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.clashive.R;
 import com.example.clashive.databinding.FragmentTournamentDetailBinding;
 import com.example.clashive.firebase.AuthManager;
 import com.example.clashive.firebase.FirestoreManager;
-import com.example.clashive.models.Notification;
-import com.example.clashive.models.Squad;
 import com.example.clashive.models.Tournament;
 import com.example.clashive.models.User;
-import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.messaging.FirebaseMessaging;
+import com.example.clashive.repositories.TournamentRepository;
+import com.example.clashive.viewmodels.TournamentViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 public class TournamentDetailFragment extends Fragment {
 
     private FragmentTournamentDetailBinding binding;
     private String tournamentId;
-    private Tournament tournament;
+    private TournamentViewModel viewModel;
+    private Tournament tournament; // Local cache for current state
     private User currentUser;
-    private ListenerRegistration tournamentListener;
-    
+
     private AnnouncementsAdapter announcementsAdapter;
     private MessagesAdapter messagesAdapter;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         binding = FragmentTournamentDetailBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -63,15 +62,17 @@ public class TournamentDetailFragment extends Fragment {
         }
 
         if (tournamentId == null) {
-            if (isAdded()) getParentFragmentManager().popBackStack();
+            if (isAdded())
+                getParentFragmentManager().popBackStack();
             return;
         }
 
-        FirebaseMessaging.getInstance().subscribeToTopic("tournament_" + tournamentId);
+        viewModel = new ViewModelProvider(this).get(TournamentViewModel.class);
+        viewModel.init(tournamentId);
 
         setupRecyclerViews();
         loadCurrentUser();
-        listenToTournament();
+        observeViewModel();
         setupClickListeners();
     }
 
@@ -87,43 +88,42 @@ public class TournamentDetailFragment extends Fragment {
 
     private void loadCurrentUser() {
         String uid = AuthManager.getAuth().getUid();
-        if (uid == null) return;
+        if (uid == null)
+            return;
 
         FirestoreManager.getDB().collection("users").document(uid).get()
                 .addOnSuccessListener(doc -> {
                     if (isAdded() && doc.exists()) {
                         currentUser = doc.toObject(User.class);
-                        updateUI();
+                        updateUI(); // Refresh UI with user info
                     }
                 });
     }
 
-    private void listenToTournament() {
-        tournamentListener = FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                .addSnapshotListener((value, error) -> {
-                    if (!isAdded()) return;
-                    if (error != null || value == null || !value.exists()) return;
-                    tournament = value.toObject(Tournament.class);
-                    updateUI();
-                });
+    private void observeViewModel() {
+        viewModel.getTournament().observe(getViewLifecycleOwner(), tournamentData -> {
+            if (tournamentData != null) {
+                this.tournament = tournamentData;
+                updateUI();
+            }
+        });
     }
 
     private void updateUI() {
-        if (tournament == null || binding == null) return;
+        if (tournament == null || binding == null)
+            return;
 
         binding.tvDetailTitle.setText(tournament.getTitle());
         String hostName = tournament.getCreatorName() != null ? tournament.getCreatorName() : "Elite Host";
         binding.tvDetailHost.setText("Hosted by: " + hostName);
 
-        // RESOLVED: Display Rules and Description
         binding.tvDetailRules.setText(tournament.getRules() != null ? tournament.getRules() : "Standard rules apply.");
-        binding.tvDetailDescription.setText(tournament.getDescription() != null ? tournament.getDescription() : "Join this elite battle!");
-        
-        // RESOLVED: Display Prize and Fee
+        binding.tvDetailDescription
+                .setText(tournament.getDescription() != null ? tournament.getDescription() : "Join this elite battle!");
+
         binding.tvDetailPrize.setText("₹" + tournament.getPrizeWinner());
         binding.tvDetailFee.setText("₹" + tournament.getEntryFee());
 
-        // RESOLVED: Display Tournament Banner
         if (tournament.getBannerUrl() != null && !tournament.getBannerUrl().isEmpty()) {
             try {
                 byte[] decodedBytes = Base64.decode(tournament.getBannerUrl(), Base64.DEFAULT);
@@ -139,14 +139,16 @@ public class TournamentDetailFragment extends Fragment {
         String type = tournament.getType() != null ? tournament.getType().toUpperCase() : "SOLO";
         binding.tvTournamentType.setText(type);
 
-        int joinedCount = "Solo".equalsIgnoreCase(tournament.getType()) 
+        int joinedCount = "Solo".equalsIgnoreCase(tournament.getType())
                 ? (tournament.getJoinedPlayers() != null ? tournament.getJoinedPlayers().size() : 0)
                 : (tournament.getJoinedSquadIds() != null ? tournament.getJoinedSquadIds().size() : 0);
-        binding.tvSlotsCount.setText(String.format(Locale.getDefault(), "%d/%d", joinedCount, tournament.getMaxPlayers()));
+        binding.tvSlotsCount
+                .setText(String.format(Locale.getDefault(), "%d/%d", joinedCount, tournament.getMaxPlayers()));
 
         String currentUid = AuthManager.getAuth().getUid();
         boolean isCreator = currentUid != null && currentUid.equals(tournament.getCreatorId());
-        boolean isJoined = currentUid != null && tournament.getJoinedPlayers() != null && tournament.getJoinedPlayers().contains(currentUid);
+        boolean isJoined = currentUid != null && tournament.getJoinedPlayers() != null
+                && tournament.getJoinedPlayers().contains(currentUid);
 
         binding.btnAddAnnouncement.setVisibility(isCreator ? View.VISIBLE : View.GONE);
         binding.layoutMessageInput.setVisibility(isJoined ? View.VISIBLE : View.GONE);
@@ -198,9 +200,9 @@ public class TournamentDetailFragment extends Fragment {
 
     private void setupClickListeners() {
         binding.toolbar.setNavigationOnClickListener(v -> {
-            if (isAdded()) getParentFragmentManager().popBackStack();
+            androidx.navigation.Navigation.findNavController(v).navigateUp();
         });
-        
+
         binding.btnAddAnnouncement.setOnClickListener(v -> showAddAnnouncementDialog());
         binding.btnSendMessage.setOnClickListener(v -> sendMessage());
         binding.btnJoin.setOnClickListener(v -> handleJoinClick());
@@ -222,24 +224,30 @@ public class TournamentDetailFragment extends Fragment {
     }
 
     private void joinAsSolo() {
-        FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                .update("joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
-                .addOnSuccessListener(aVoid -> {
+        viewModel.joinSolo(currentUser.getUid(), tournament.getTitle(), new TournamentRepository.RepositoryCallback() {
+            @Override
+            public void onSuccess() {
+                if (isAdded())
                     Toast.makeText(getContext(), "Joined Successfully!", Toast.LENGTH_SHORT).show();
-                    sendNotification(currentUser.getUid(), "Registration Success", 
-                        "You have successfully joined the tournament: " + tournament.getTitle(), 
-                        "TOURNAMENT_JOIN");
-                })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to join", Toast.LENGTH_SHORT).show());
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isAdded())
+                    Toast.makeText(getContext(), "Failed: " + message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showSquadJoinOptions() {
-        String[] options = {"Create Team", "Join with Code"};
+        String[] options = { "Create Team", "Join with Code" };
         new AlertDialog.Builder(getContext())
                 .setTitle("Tournament Registration")
                 .setItems(options, (dialog, which) -> {
-                    if (which == 0) showCreateSquadDialog();
-                    else showJoinWithCodeDialog();
+                    if (which == 0)
+                        showCreateSquadDialog();
+                    else
+                        showJoinWithCodeDialog();
                 }).show();
     }
 
@@ -251,34 +259,32 @@ public class TournamentDetailFragment extends Fragment {
                 .setView(et)
                 .setPositiveButton("Create", (dialog, which) -> {
                     String teamName = et.getText().toString().trim();
-                    if (!teamName.isEmpty()) createSquad(teamName);
+                    if (!teamName.isEmpty())
+                        createSquad(teamName);
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     private void createSquad(String name) {
-        String squadId = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-        Squad squad = new Squad(squadId, name, currentUser.getUid(), tournamentId);
-        squad.addMember(currentUser.getUid(), currentUser.getUsername());
-
-        FirestoreManager.getDB().collection("squads").document(squadId).set(squad)
-                .addOnSuccessListener(aVoid -> {
-                    FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                            .update("joinedSquadIds", FieldValue.arrayUnion(squadId),
-                                    "joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
-                            .addOnSuccessListener(v -> {
-                                sendNotification(currentUser.getUid(), "Team Created", 
-                                    "Your squad \"" + name + "\" is ready for " + tournament.getTitle(), 
-                                    "TOURNAMENT_JOIN");
-                            });
-                    
+        viewModel.createSquad(name, currentUser, tournament.getTitle(), new TournamentRepository.RepositoryCallback() {
+            @Override
+            public void onSquadCreated(String squadId) {
+                if (isAdded()) {
                     new AlertDialog.Builder(getContext())
                             .setTitle("Team Created!")
                             .setMessage("Share this code with your teammates: " + squadId)
                             .setPositiveButton("OK", null)
                             .show();
-                });
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isAdded())
+                    Toast.makeText(getContext(), "Failed: " + message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showJoinWithCodeDialog() {
@@ -290,51 +296,34 @@ public class TournamentDetailFragment extends Fragment {
                 .setView(et)
                 .setPositiveButton("Join", (dialog, which) -> {
                     String code = et.getText().toString().trim().toUpperCase();
-                    if (!code.isEmpty()) joinSquadWithCode(code);
+                    if (!code.isEmpty())
+                        joinSquadWithCode(code);
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     private void joinSquadWithCode(String code) {
-        FirestoreManager.getDB().collection("squads").document(code).get()
-                .addOnSuccessListener(doc -> {
-                    if (doc.exists()) {
-                        Squad squad = doc.toObject(Squad.class);
-                        if (squad != null && squad.getTournamentId().equals(tournamentId)) {
-                            int limit = "Duo".equalsIgnoreCase(tournament.getType()) ? 2 : 4;
-                            if (squad.getMemberIds().size() < limit) {
-                                performSquadJoin(code, squad.getName());
-                            } else {
-                                Toast.makeText(getContext(), "Team is full!", Toast.LENGTH_SHORT).show();
-                            }
-                        } else {
-                            Toast.makeText(getContext(), "Invalid Code for this tournament", Toast.LENGTH_SHORT).show();
-                        }
-                    } else {
-                        Toast.makeText(getContext(), "Code not found", Toast.LENGTH_SHORT).show();
+        int limit = "Duo".equalsIgnoreCase(tournament.getType()) ? 2 : 4;
+        viewModel.joinSquadWithCode(code, currentUser, tournament.getTitle(), limit,
+                new TournamentRepository.RepositoryCallback() {
+                    @Override
+                    public void onSuccess() {
+                        if (isAdded())
+                            Toast.makeText(getContext(), "Joined Team Successfully!", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (isAdded())
+                            Toast.makeText(getContext(), "Failed: " + message, Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    private void performSquadJoin(String code, String teamName) {
-        FirestoreManager.getDB().collection("squads").document(code)
-                .update("memberIds", FieldValue.arrayUnion(currentUser.getUid()),
-                        "memberNames", FieldValue.arrayUnion(currentUser.getUsername()))
-                .addOnSuccessListener(aVoid -> {
-                    FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                            .update("joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
-                            .addOnSuccessListener(v -> {
-                                sendNotification(currentUser.getUid(), "Joined Team", 
-                                    "You joined team \"" + teamName + "\" for " + tournament.getTitle(), 
-                                    "TOURNAMENT_JOIN");
-                            });
-                    Toast.makeText(getContext(), "Joined Team!", Toast.LENGTH_SHORT).show();
-                });
-    }
-
     private void showAddAnnouncementDialog() {
-        if (getContext() == null) return;
+        if (getContext() == null)
+            return;
         EditText et = new EditText(getContext());
         et.setHint("Enter announcement...");
         new AlertDialog.Builder(getContext())
@@ -351,70 +340,84 @@ public class TournamentDetailFragment extends Fragment {
     }
 
     private void postAnnouncement(String text) {
-        Tournament.Announcement announcement = new Tournament.Announcement(text);
-        FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                .update("announcements", FieldValue.arrayUnion(announcement))
-                .addOnSuccessListener(aVoid -> {
-                    // Notify all joined players
-                    if (tournament.getJoinedPlayers() != null) {
-                        for (String uid : tournament.getJoinedPlayers()) {
-                            sendNotification(uid, "New Announcement", 
-                                tournament.getTitle() + ": " + text, 
-                                "ANNOUNCEMENT");
-                        }
+        viewModel.postAnnouncement(text, tournament.getTitle(), tournament.getJoinedPlayers(),
+                new TournamentRepository.RepositoryCallback() {
+                    @Override
+                    public void onSuccess() {
+                        // UI updates via LiveData
                     }
-                })
-                .addOnFailureListener(e -> {
-                    if (isAdded()) Toast.makeText(getContext(), "Failed to post", Toast.LENGTH_SHORT).show();
-                });
-    }
 
-    private void sendNotification(String userId, String title, String msg, String type) {
-        String notifId = UUID.randomUUID().toString();
-        Notification notification = new Notification(notifId, title, msg, type, tournamentId);
-        FirestoreManager.getDB().collection("users").document(userId)
-                .collection("notifications").document(notifId).set(notification);
+                    @Override
+                    public void onError(String message) {
+                        if (isAdded())
+                            Toast.makeText(getContext(), "Failed to post: " + message, Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void sendMessage() {
-        if (binding.etMessage.getText() == null) return;
+        if (binding.etMessage.getText() == null)
+            return;
         String text = binding.etMessage.getText().toString().trim();
-        if (text.isEmpty() || currentUser == null) return;
+        if (text.isEmpty() || currentUser == null)
+            return;
 
-        Tournament.Message msg = new Tournament.Message(currentUser.getUid(), currentUser.getUsername(), text);
+        viewModel.sendMessage(currentUser, text, new TournamentRepository.RepositoryCallback() {
+            @Override
+            public void onSuccess() {
+                // Nothing needed
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isAdded())
+                    Toast.makeText(getContext(), "Failed to send: " + message, Toast.LENGTH_SHORT).show();
+            }
+        });
+
         binding.etMessage.setText("");
-
-        FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                .update("messages", FieldValue.arrayUnion(msg))
-                .addOnFailureListener(e -> {
-                    if (isAdded()) Toast.makeText(getContext(), "Failed to send", Toast.LENGTH_SHORT).show();
-                });
     }
 
     private static class AnnouncementsAdapter extends RecyclerView.Adapter<AnnouncementsAdapter.VH> {
         private List<Tournament.Announcement> list;
         private final SimpleDateFormat sdf = new SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault());
 
-        AnnouncementsAdapter(List<Tournament.Announcement> list) { this.list = list; }
-        
+        AnnouncementsAdapter(List<Tournament.Announcement> list) {
+            this.list = list;
+        }
+
         void setList(List<Tournament.Announcement> newList) {
             this.list = newList;
             notifyDataSetChanged();
         }
 
-        @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
             View v = LayoutInflater.from(p.getContext()).inflate(R.layout.item_announcement, p, false);
             return new VH(v);
         }
-        @Override public void onBindViewHolder(@NonNull VH h, int p) {
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int p) {
             Tournament.Announcement a = list.get(list.size() - 1 - p);
             h.text.setText(a.text);
             h.time.setText(sdf.format(new Date(a.timestamp)));
         }
-        @Override public int getItemCount() { return list != null ? list.size() : 0; }
+
+        @Override
+        public int getItemCount() {
+            return list != null ? list.size() : 0;
+        }
+
         static class VH extends RecyclerView.ViewHolder {
             android.widget.TextView text, time;
-            VH(View v) { super(v); text = v.findViewById(R.id.tvAnnouncementText); time = v.findViewById(R.id.tvAnnouncementTime); }
+
+            VH(View v) {
+                super(v);
+                text = v.findViewById(R.id.tvAnnouncementText);
+                time = v.findViewById(R.id.tvAnnouncementTime);
+            }
         }
     }
 
@@ -422,36 +425,51 @@ public class TournamentDetailFragment extends Fragment {
         private List<Tournament.Message> list;
         private final SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.getDefault());
 
-        MessagesAdapter(List<Tournament.Message> list) { this.list = list; }
+        MessagesAdapter(List<Tournament.Message> list) {
+            this.list = list;
+        }
 
         void setList(List<Tournament.Message> newList) {
             this.list = newList;
             notifyDataSetChanged();
         }
 
-        @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
             View v = LayoutInflater.from(p.getContext()).inflate(R.layout.item_message, p, false);
             return new VH(v);
         }
-        @Override public void onBindViewHolder(@NonNull VH h, int p) {
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int p) {
             Tournament.Message m = list.get(p);
             h.name.setText(m.userName);
             h.text.setText(m.text);
             h.time.setText(sdf.format(new Date(m.timestamp)));
         }
-        @Override public int getItemCount() { return list != null ? list.size() : 0; }
+
+        @Override
+        public int getItemCount() {
+            return list != null ? list.size() : 0;
+        }
+
         static class VH extends RecyclerView.ViewHolder {
             android.widget.TextView name, text, time;
-            VH(View v) { super(v); name = v.findViewById(R.id.tvUserName); text = v.findViewById(R.id.tvMessageText); time = v.findViewById(R.id.tvMessageTime); }
+
+            VH(View v) {
+                super(v);
+                name = v.findViewById(R.id.tvUserName);
+                text = v.findViewById(R.id.tvMessageText);
+                time = v.findViewById(R.id.tvMessageTime);
+            }
         }
     }
 
     @Override
     public void onDestroyView() {
-        if (tournamentListener != null) {
-            tournamentListener.remove();
-        }
         super.onDestroyView();
         binding = null;
+        // Repository listener is removed by ViewModel onCleared()
     }
 }

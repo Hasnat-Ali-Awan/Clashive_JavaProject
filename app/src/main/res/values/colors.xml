@@ -4,4 +4,32 @@
     <color name="white">#FFFFFFFF</color>
     <color name="neon_blue">#38BDF8</color>
     <color name="navy_dark">#1E293B</color>
+    
+    <!-- Design System Colors -->
+    <color name="slate_200">#E2E8F0</color>
+    <color name="slate_300">#CBD5E1</color>
+    <color name="slate_400">#94A3B8</color>
+    <!-- Cyberpunk Palette -->
+    <color name="neon_purple">#D946EF</color>
+    <color name="cyber_green">#10B981</color>
+    <color name="deep_space">#0B1120</color>
+    
+    <!-- Glassmorphism -->
+    <color name="glass_bg">#15FFFFFF</color>
+    <color name="glass_stroke">#1FFFFFFF</color>
+    <color name="glass_stroke_imminent">#4DFFFFFF</color>
+
+    <!-- Semantic overrides -->
+    <color name="card_bg_default">#0F172A</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_tertiary">#64748B</color>
+
+    <!-- Missing Glass Resources -->
+    <color name="stroke_glass">#1FFFFFFF</color>
+    <color name="stroke_glass_faint">#0FFFFFFF</color>
+    <color name="divider_glass">#1FFFFFFF</color>
+    <color name="neon_blue_glass_bg">#1A38BDF8</color>
+    <color name="neon_blue_glass_stroke">#4D38BDF8</color>
+    <color name="card_bg_glass">#1A1E293B</color>
 </resources>

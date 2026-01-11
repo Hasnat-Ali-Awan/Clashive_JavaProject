@@ -1,4 +1,5 @@
-package com.example.clashive;
+package com.example.clashive.ui.tournament;
+import com.example.clashive.R;
 
 import android.view.LayoutInflater;
 import android.view.View;

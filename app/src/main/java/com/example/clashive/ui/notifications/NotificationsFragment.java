@@ -1,4 +1,6 @@
-package com.example.clashive;
+package com.example.clashive.ui.notifications;
+
+import com.example.clashive.R;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,6 +18,8 @@ import com.example.clashive.databinding.ItemNotificationBinding;
 import com.example.clashive.firebase.AuthManager;
 import com.example.clashive.firebase.FirestoreManager;
 import com.example.clashive.models.Notification;
+import com.example.clashive.ui.tournament.TournamentDetailFragment;
+import androidx.navigation.fragment.NavHostFragment;
 import com.google.firebase.firestore.Query;
 
 import java.text.SimpleDateFormat;
@@ -30,7 +34,8 @@ public class NotificationsFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         binding = FragmentNotificationsBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -55,33 +60,38 @@ public class NotificationsFragment extends Fragment {
 
     private void markAsRead(Notification notification) {
         String uid = AuthManager.getAuth().getUid();
-        if (uid == null) return;
+        if (uid == null)
+            return;
         FirestoreManager.getDB().collection("users").document(uid)
                 .collection("notifications").document(notification.getId())
                 .update("read", true);
     }
 
     private void openTournamentDetail(String tournamentId) {
-        TournamentDetailFragment fragment = new TournamentDetailFragment();
         Bundle args = new Bundle();
         args.putString("tournamentId", tournamentId);
-        fragment.setArguments(args);
-
-        getParentFragmentManager().beginTransaction()
-                .replace(R.id.nav_host_fragment, fragment)
-                .addToBackStack(null)
-                .commit();
+        NavHostFragment.findNavController(this)
+                .navigate(R.id.nav_tournament_detail, args);
     }
 
     private void loadNotifications() {
         String uid = AuthManager.getAuth().getUid();
-        if (uid == null) return;
+        if (uid == null)
+            return;
 
         FirestoreManager.getDB().collection("users").document(uid).collection("notifications")
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
-                    if (error != null || value == null || binding == null) return;
-                    List<Notification> list = value.toObjects(Notification.class);
+                    if (error != null || value == null || binding == null)
+                        return;
+
+                    List<Notification> list = new ArrayList<>();
+                    for (com.google.firebase.firestore.QueryDocumentSnapshot doc : value) {
+                        Notification n = doc.toObject(Notification.class);
+                        n.setId(doc.getId());
+                        list.add(n);
+                    }
+
                     if (list.isEmpty()) {
                         binding.tvNoNotifications.setVisibility(View.VISIBLE);
                         binding.rvNotifications.setVisibility(View.GONE);
@@ -102,8 +112,8 @@ public class NotificationsFragment extends Fragment {
         private final OnNotificationClickListener listener;
         private final SimpleDateFormat sdf = new SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault());
 
-        NotificationsAdapter(List<Notification> list, OnNotificationClickListener listener) { 
-            this.list = list; 
+        NotificationsAdapter(List<Notification> list, OnNotificationClickListener listener) {
+            this.list = list;
             this.listener = listener;
         }
 
@@ -112,23 +122,40 @@ public class NotificationsFragment extends Fragment {
             notifyDataSetChanged();
         }
 
-        @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
             ItemNotificationBinding b = ItemNotificationBinding.inflate(LayoutInflater.from(p.getContext()), p, false);
             return new VH(b);
         }
-        @Override public void onBindViewHolder(@NonNull VH h, int p) {
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int p) {
             Notification n = list.get(p);
             h.b.tvNotifTitle.setText(n.getTitle());
             h.b.tvNotifMessage.setText(n.getMessage());
-            h.b.tvNotifTime.setText(sdf.format(n.getTimestamp()));
+            if (n.getTimestamp() != null) {
+                h.b.tvNotifTime.setText(sdf.format(n.getTimestamp()));
+            } else {
+                h.b.tvNotifTime.setText("Just now");
+            }
             h.b.viewUnread.setVisibility(n.isRead() ? View.GONE : View.VISIBLE);
-            
+
             h.itemView.setOnClickListener(v -> listener.onNotificationClick(n));
         }
-        @Override public int getItemCount() { return list.size(); }
+
+        @Override
+        public int getItemCount() {
+            return list.size();
+        }
+
         static class VH extends RecyclerView.ViewHolder {
             ItemNotificationBinding b;
-            VH(ItemNotificationBinding b) { super(b.getRoot()); this.b = b; }
+
+            VH(ItemNotificationBinding b) {
+                super(b.getRoot());
+                this.b = b;
+            }
         }
     }
 
