@@ -1,33 +1,55 @@
-# Clashive 🎮
+<div align="center">
 
-Clashive is a feature-rich Android application designed for competitive gamers to organize, join, and track performance in gaming tournaments. Specifically tailored for the PUBG Mobile community, it bridges the gap between tournament organizers and players with real-time updates and comprehensive stat tracking.
+# 🏆 Clashive
+### Dominate the Arena. Organize the Chaos.
+
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
+[![Firebase](https://img.shields.io/badge/Backend-Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Language](https://img.shields.io/badge/Language-Java-ED8B00?style=flat-square&logo=java&logoColor=white)](https://www.java.com/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+**Clashive** is the ultimate esports companion tailored for the **PUBG Mobile** community. We bridge the gap between organizer ambition and player performance, delivering a seamless, real-time tournament experience.
+
+[Features](#-features) • [Tech Stack](#-tech-stack) • [Installation](#-installation--setup) • [Structure](#-project-structure) • [Contributing](#-contributing)
+
+</div>
+
+---
 
 ## 🚀 Features
 
-### For Players
-- **Tournament Discovery:** Browse and join active tournaments easily.
-- **Player Statistics:** Track your gaming progress including K/D ratio, total wins, matches played, and current rank.
-- **Live Leaderboards:** See where you stand against the competition.
-- **Real-time Chat:** Communicate with fellow participants within tournament-specific chat rooms.
-- **Instant Notifications:** Stay updated with tournament announcements via Firebase Cloud Messaging.
+### 🎮 For Players
+> *Elevate your game with professional-grade tools.*
 
-### For Organizers
-- **Tournament Management:** Create and manage tournaments with ease.
-- **Announcements:** Post real-time updates to all participants.
-- **Player Management:** Keep track of joined players and their profiles.
+*   **🏆 Tournament Discovery**: Instantly browse and secure your slot in high-stakes tournaments.
+*   **📊 Pro-Level Stats**: deep-dive into your performance—track K/D ratio, wins, matches, and rank progression.
+*   **⚡ Live Leaderboards**: Watch the competition unfold in real-time. See exactly where you stand.
+*   **💬 War Rooms**: coordinate with your squad or banter with rivals in tournament-specific chat rooms.
+*   **🔔 Instant Intel**: Never miss a match. Get real-time alerts via Firebase Cloud Messaging.
+
+### 📢 For Organizers
+> *Command your tournament with ease and precision.*
+
+*   **🛠️ Effortless Management**: Create custom tournaments in seconds.
+*   **📣 Blast Announcements**: Push critical updates to all participants instantly.
+*   **👥 Roster Control**: clear oversight of every player and team profile.
+
+---
 
 ## 🛠 Tech Stack
 
-- **Language:** Java
-- **Database & Backend:** Firebase Firestore (NoSQL)
-- **Authentication:** Firebase Auth (Email/Password, Google Sign-In)
-- **Cloud Messaging:** Firebase Cloud Messaging (FCM) for push notifications
-- **Image Processing:** Glide (for efficient image loading) & CircleImageView
-- **Animations:** Lottie for smooth, interactive UI transitions
-- **Architecture:** 
-    - MVVM (Model-View-ViewModel) / Repository Pattern
-    - View Binding for robust UI interactions
-    - Fragment-based navigation
+Built with robust, modern Android technologies to ensure stability and speed.
+
+| Category | Technology |
+| :--- | :--- |
+| **Language** | Java (JDK 11) |
+| **SDK** | Min: `API 24` (Android 7.0) • Target: `API 36` |
+| **Backend** | Firebase (Firestore, Auth, Cloud Messaging, Storage) |
+| **Architecture** | MVVM / Repository Pattern w/ View Binding |
+| **UI/UX** | Lottie Animations `6.5.0` • Glide `4.16.0` • CircleImageView |
+| **Networking** | OkHttp |
+
+---
 
 ## 📸 Screenshots
 
@@ -35,42 +57,70 @@ Clashive is a feature-rich Android application designed for competitive gamers t
 |:---:|:---:|:---:|
 | *Coming Soon* | *Coming Soon* | *Coming Soon* |
 
+---
+
 ## 🏗 Installation & Setup
 
-1.  **Clone the repository:**
+Ready to deploy? Follow these steps to get **Clashive** running locally.
+
+### Prerequisites
+*   Android Studio Ladybug or newer
+*   Java Development Kit (JDK) 11
+*   A Firebase Project
+
+### Quick Start
+
+1.  **Clone the Repo**
     ```bash
-    git clone https://github.com/yourusername/Clashive.git
+    git clone https://github.com/hasnat-ali-awan/Clashive.git
     ```
-2.  **Firebase Configuration:**
-    - Create a new project in the [Firebase Console](https://console.firebase.google.com/).
-    - Add an Android app with the package name `com.example.clashive`.
-    - Download the `google-services.json` file and place it in the `app/` directory.
-    - Enable **Authentication**, **Firestore Database**, and **Storage**.
-3.  **Build the Project:**
-    - Open the project in Android Studio.
-    - Sync Gradle files.
-    - Run the application on an emulator or physical device.
+
+2.  **Firebase Configuration**
+    *   Create a project in the [Firebase Console](https://console.firebase.google.com/).
+    *   Add an Android app: `com.example.clashive`.
+    *   Download `google-services.json` and move it to `app/`.
+    *   Enable **Authentication** (Email/Google), **Firestore**, and **Storage**.
+
+3.  **Launch**
+    *   Open in Android Studio.
+    *   Sync Gradle.
+    *   **Run** 🚀
+
+---
 
 ## 📁 Project Structure
 
-- `com.example.clashive.firebase`: Contains Firestore and Auth management logic.
-- `com.example.clashive.models`: Data models for User, Tournament, and PlayerStats.
-- `com.example.clashive.ui`: Fragments and Activities for different screens.
-- `com.example.clashive.adapters`: RecyclerView adapters for lists.
+Engineered for scalability and clarity.
+
+```text
+com.example.clashive
+├── MainActivity.java       # Core navigation
+├── *Fragment.java          # UI Screens (Home, Profile, Tournaments)
+├── *Adapter.java           # Adapters for RecyclerViews
+├── firebase/               # Firestore & Auth Logic
+├── models/                 # Data Models (User, Tournament)
+├── utils/                  # Helper Utilities
+└── ai/                     # Next-Gen AI Features
+```
+
+---
 
 ## 🤝 Contributing
 
-Contributions are welcome! If you have suggestions for improvement or new features, feel free to fork the repo and create a pull request.
+We love contributions! Got a killer feature idea?
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+1.  **Fork** the project.
+2.  Create your **Feature Branch** (`git checkout -b feature/AmazingFeature`).
+3.  **Commit** your changes (`git commit -m 'Add AmazingFeature'`).
+4.  **Push** to the branch (`git push origin feature/AmazingFeature`).
+5.  Open a **Pull Request**.
+
+---
 
 ## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
----
-*Developed with ❤️ for the gaming community.*
+<div align="center">
+    <i>Developed with ❤️ for the gaming community.</i>
+</div>
