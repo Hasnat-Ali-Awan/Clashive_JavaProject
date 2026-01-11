@@ -72,7 +72,7 @@ Ready to deploy? Follow these steps to get **Clashive** running locally.
 
 1.  **Clone the Repo**
     ```bash
-    git clone https://github.com/hasnat-ali-awan/Clashive.git
+    git clone https://github.com/Hasnat-Ali-Awan/Clashive_JavaProject.git
     ```
 
 2.  **Firebase Configuration**
