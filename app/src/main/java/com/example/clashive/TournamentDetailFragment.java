@@ -112,10 +112,18 @@ public class TournamentDetailFragment extends Fragment {
         if (tournament == null || binding == null) return;
 
         binding.tvDetailTitle.setText(tournament.getTitle());
-        String hostText = getString(R.string.host_label, tournament.getCreatorName());
-        binding.tvDetailHost.setText(hostText);
+        String hostName = tournament.getCreatorName() != null ? tournament.getCreatorName() : "Elite Host";
+        binding.tvDetailHost.setText("Hosted by: " + hostName);
 
-        // Display Tournament Banner
+        // RESOLVED: Display Rules and Description
+        binding.tvDetailRules.setText(tournament.getRules() != null ? tournament.getRules() : "Standard rules apply.");
+        binding.tvDetailDescription.setText(tournament.getDescription() != null ? tournament.getDescription() : "Join this elite battle!");
+        
+        // RESOLVED: Display Prize and Fee
+        binding.tvDetailPrize.setText("₹" + tournament.getPrizeWinner());
+        binding.tvDetailFee.setText("₹" + tournament.getEntryFee());
+
+        // RESOLVED: Display Tournament Banner
         if (tournament.getBannerUrl() != null && !tournament.getBannerUrl().isEmpty()) {
             try {
                 byte[] decodedBytes = Base64.decode(tournament.getBannerUrl(), Base64.DEFAULT);
@@ -128,11 +136,9 @@ public class TournamentDetailFragment extends Fragment {
             binding.ivTournamentBanner.setImageResource(R.drawable.ic_launcher_background);
         }
 
-        // Display Tournament Type
         String type = tournament.getType() != null ? tournament.getType().toUpperCase() : "SOLO";
         binding.tvTournamentType.setText(type);
 
-        // Display Slots
         int joinedCount = "Solo".equalsIgnoreCase(tournament.getType()) 
                 ? (tournament.getJoinedPlayers() != null ? tournament.getJoinedPlayers().size() : 0)
                 : (tournament.getJoinedSquadIds() != null ? tournament.getJoinedSquadIds().size() : 0);

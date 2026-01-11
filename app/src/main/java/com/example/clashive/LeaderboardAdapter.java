@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.clashive.databinding.ItemLeaderboardBinding;
 import com.example.clashive.models.PlayerStats;
 
@@ -40,9 +41,10 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
 
     @Override
     public int getItemCount() {
-        return statsList.size();
+        return statsList != null ? statsList.size() : 0;
     }
 
+    // RESOLVED: Re-added missing getter for rank calculation
     public List<PlayerStats> getStatsList() {
         return statsList;
     }
@@ -63,18 +65,31 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
 
         public void bind(PlayerStats stats, int rank, String statLabel) {
             binding.tvRank.setText(String.valueOf(rank));
-            
             binding.tvPlayerName.setText(stats.getUsername() != null ? stats.getUsername() : "Player");
             binding.tvPlayerRank.setText(stats.getCurrentRank() != null ? stats.getCurrentRank() : "Bronze");
             binding.tvStatLabel.setText(statLabel);
 
-            if (stats.getProfileImageBase64() != null && !stats.getProfileImageBase64().isEmpty()) {
-                try {
-                    byte[] decodedBytes = Base64.decode(stats.getProfileImageBase64(), Base64.DEFAULT);
-                    Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
-                    binding.ivPlayerProfile.setImageBitmap(bitmap);
-                } catch (Exception e) {
-                    binding.ivPlayerProfile.setImageResource(R.drawable.ic_profile);
+            String imageUrl = stats.getProfileImageBase64();
+            if (imageUrl != null && !imageUrl.isEmpty()) {
+                if (imageUrl.startsWith("http")) {
+                    Glide.with(itemView.getContext())
+                            .load(imageUrl)
+                            .placeholder(R.drawable.ic_profile)
+                            .error(R.drawable.ic_profile)
+                            .circleCrop()
+                            .into(binding.ivPlayerProfile);
+                } else {
+                    try {
+                        byte[] decodedBytes = Base64.decode(imageUrl, Base64.DEFAULT);
+                        Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+                        Glide.with(itemView.getContext())
+                                .load(bitmap)
+                                .placeholder(R.drawable.ic_profile)
+                                .circleCrop()
+                                .into(binding.ivPlayerProfile);
+                    } catch (Exception e) {
+                        binding.ivPlayerProfile.setImageResource(R.drawable.ic_profile);
+                    }
                 }
             } else {
                 binding.ivPlayerProfile.setImageResource(R.drawable.ic_profile);
@@ -101,7 +116,7 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
             if (rank == 1) rankColor = 0xFFFFD700;
             else if (rank == 2) rankColor = 0xFFC0C0C0;
             else if (rank == 3) rankColor = 0xFFCD7F32;
-            else rankColor = 0xFF80B0D0;
+            else rankColor = 0xFF8E99A2;
             binding.tvRank.setTextColor(rankColor);
         }
     }

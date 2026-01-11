@@ -56,6 +56,9 @@ dependencies {
     // Lottie for animations - ADD THIS LINE
     implementation 'com.airbnb.android:lottie:6.5.0'
 
+    // OkHttp for API calls
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
     // Testing from version catalog
     testImplementation libs.junit
     androidTestImplementation libs.androidx.test.junit

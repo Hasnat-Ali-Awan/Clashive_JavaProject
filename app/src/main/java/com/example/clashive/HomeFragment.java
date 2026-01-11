@@ -10,6 +10,9 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
@@ -40,6 +43,14 @@ public class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // RESOLVED: Handling status bar padding dynamically for the Home Fragment
+        ViewCompat.setOnApplyWindowInsetsListener(binding.homeStatusBarSpacer, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.getLayoutParams().height = systemBars.top;
+            v.requestLayout();
+            return insets;
+        });
 
         userRepository = UserRepository.getInstance();
         statsRepository = StatsRepository.getInstance();
@@ -83,7 +94,6 @@ public class HomeFragment extends Fragment {
         binding.tvUsername.setText(user.getUsername());
         binding.tvPubgId.setText(getString(R.string.pubg_id_format, user.getPubgId()));
 
-        // Load profile image
         if (user.getProfileImageBase64() != null && !user.getProfileImageBase64().isEmpty()) {
             try {
                 byte[] decodedBytes = Base64.decode(user.getProfileImageBase64(), Base64.DEFAULT);
@@ -117,26 +127,6 @@ public class HomeFragment extends Fragment {
         } else {
             binding.tvLastUpdated.setText(getString(R.string.last_updated_never));
         }
-
-        setRankColor(stats.getCurrentRank());
-    }
-
-    private void setRankColor(String rank) {
-        if (getContext() == null || rank == null) return;
-        
-        int color;
-        switch (rank.toLowerCase()) {
-            case "bronze": color = android.R.color.holo_orange_dark; break;
-            case "silver": color = android.R.color.darker_gray; break;
-            case "gold": color = android.R.color.holo_orange_light; break;
-            case "platinum": color = android.R.color.holo_blue_light; break;
-            case "diamond": color = android.R.color.holo_blue_bright; break;
-            case "crown": color = android.R.color.holo_purple; break;
-            case "ace": color = android.R.color.holo_red_light; break;
-            case "conqueror": color = android.R.color.holo_red_dark; break;
-            default: color = android.R.color.white;
-        }
-        binding.tvRank.setTextColor(getResources().getColor(color, null));
     }
 
     @Override

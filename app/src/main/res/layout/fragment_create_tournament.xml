@@ -13,7 +13,6 @@
         android:padding="24dp">
 
         <TextView
-            android:id="@+id/tvFormTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="HOST TOURNAMENT"
@@ -35,13 +34,16 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- Image Selection Section -->
+                <!-- Image Selection -->
                 <FrameLayout
                     android:id="@+id/layoutBannerSelection"
                     android:layout_width="match_parent"
                     android:layout_height="180dp"
-                    android:layout_marginBottom="24dp"
-                    android:background="@drawable/bg_join_notice">
+                    android:layout_marginBottom="20dp"
+                    android:background="#0F172A"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
 
                     <ImageView
                         android:id="@+id/ivSelectedBanner"
@@ -58,8 +60,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:src="@android:drawable/ic_menu_gallery"
                             app:tint="#64748B" />
 
@@ -67,18 +69,22 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Tap to select banner"
+                            android:text="Tap to upload banner"
                             android:textColor="#64748B" />
                     </LinearLayout>
                 </FrameLayout>
 
+                <!-- Tournament Title with AI Sparkle -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutTitle"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Tournament Title"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
+                    app:boxStrokeColor="#38BDF8"
+                    app:endIconMode="custom"
+                    app:endIconDrawable="@drawable/ic_ai_sparkle"
+                    app:endIconTint="#38BDF8">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTitle"
@@ -87,49 +93,56 @@
                         android:textColor="#F8FAFC" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Tournament Type Dropdown -->
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                <!-- Map & Type Selection -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:orientation="horizontal"
                     android:layout_marginTop="16dp"
-                    android:hint="Tournament Type (Solo/Duo/Squad)"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
+                    android:weightSum="2">
 
-                    <AutoCompleteTextView
-                        android:id="@+id/autoCompleteType"
-                        android:layout_width="match_parent"
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:textColor="#F8FAFC" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:hint="Type"
+                        app:boxStrokeColor="#38BDF8">
 
-                <!-- Map Dropdown -->
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:hint="Select Map"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
+                        <AutoCompleteTextView
+                            android:id="@+id/autoCompleteType"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none"
+                            android:textColor="#F8FAFC" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-                    <AutoCompleteTextView
-                        android:id="@+id/autoCompleteMap"
-                        android:layout_width="match_parent"
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:textColor="#F8FAFC" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:hint="Map"
+                        app:boxStrokeColor="#38BDF8">
 
+                        <AutoCompleteTextView
+                            android:id="@+id/autoCompleteMap"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none"
+                            android:textColor="#F8FAFC" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <!-- Player Limits -->
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:hint="Max Players/Squads"
-                    android:textColorHint="#94A3B8"
+                    android:hint="Total Slots (Max Teams/Players)"
                     app:boxStrokeColor="#38BDF8">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -140,57 +153,18 @@
                         android:textColor="#F8FAFC" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Prizes Section -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="PRIZE POOL"
-                    android:textColor="#38BDF8"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp" />
-
+                <!-- Rules with AI Sparkle -->
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Winner Prize"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPrizeWinner"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="#F8FAFC" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="Runner Up Prize"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPrizeRunnerUp"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="#F8FAFC" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- Rules Section -->
-                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutRules"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:hint="Tournament Rules"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
+                    android:hint="Rules"
+                    app:boxStrokeColor="#38BDF8"
+                    app:endIconMode="custom"
+                    app:endIconDrawable="@drawable/ic_ai_sparkle"
+                    app:endIconTint="#38BDF8">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRules"
@@ -201,14 +175,18 @@
                         android:textColor="#F8FAFC" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Description with AI Sparkle -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutDescription"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:hint="General Description"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
+                    android:hint="Description"
+                    app:boxStrokeColor="#38BDF8"
+                    app:endIconMode="custom"
+                    app:endIconDrawable="@drawable/ic_ai_sparkle"
+                    app:endIconTint="#38BDF8">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDescription"
@@ -218,6 +196,48 @@
                         android:gravity="top"
                         android:textColor="#F8FAFC" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Entry Fee & Prize Pool -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="16dp"
+                    android:weightSum="2">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:hint="Entry Fee"
+                        app:boxStrokeColor="#38BDF8">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEntryFee"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="#F8FAFC" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:hint="Winner Prize"
+                        app:boxStrokeColor="#38BDF8">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etPrizeWinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="#F8FAFC" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -232,15 +252,6 @@
             android:textStyle="bold"
             app:cornerRadius="16dp"
             android:backgroundTint="#38BDF8" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCancel"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="8dp"
-            android:text="CANCEL"
-            android:textColor="#94A3B8" />
 
     </LinearLayout>
 </ScrollView>

@@ -8,6 +8,7 @@ public class User {
     private String username;
     private String email;
     private String pubgId;
+    private String bio;
     private String profileImageUrl;
     private String profileImageBase64;
     private boolean hasProfileImage;
@@ -60,6 +61,9 @@ public class User {
 
     public String getPubgId() { return pubgId; }
     public void setPubgId(String pubgId) { this.pubgId = pubgId; }
+
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio; }
 
     public String getProfileImageUrl() { return profileImageUrl; }
     public void setProfileImageUrl(String profileImageUrl) { this.profileImageUrl = profileImageUrl; }

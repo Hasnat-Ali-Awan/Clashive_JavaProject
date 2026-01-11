@@ -1,7 +1,6 @@
 package com.example.clashive;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,10 +24,8 @@ import java.util.List;
 
 public class LeaderboardFragment extends Fragment {
 
-    private static final String TAG = "LeaderboardFragment";
     private FragmentLeaderboardBinding binding;
     private LeaderboardAdapter adapter;
-    private List<PlayerStats> statsList;
     
     private String currentFilterField = "kdRatio";
     private String currentStatLabel = "K/D Ratio";
@@ -44,7 +41,7 @@ public class LeaderboardFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        statsList = new ArrayList<>();
+        List<PlayerStats> statsList = new ArrayList<>();
         adapter = new LeaderboardAdapter(statsList);
 
         binding.rvLeaderboard.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -83,7 +80,6 @@ public class LeaderboardFragment extends Fragment {
 
         FirestoreManager.getDB().collection("playerStats")
                 .orderBy(currentFilterField, Query.Direction.DESCENDING)
-                // Stable sort for ties
                 .orderBy("userId", Query.Direction.ASCENDING)
                 .limit(20)
                 .get()
@@ -111,7 +107,6 @@ public class LeaderboardFragment extends Fragment {
         String myUid = AuthManager.getAuth().getUid();
         if (myUid == null || binding == null) return;
 
-        // 1. Check if user is in the currently displayed Top 20
         List<PlayerStats> top20 = adapter.getStatsList();
         for (int i = 0; i < top20.size(); i++) {
             if (myUid.equals(top20.get(i).getUserId())) {
@@ -120,7 +115,6 @@ public class LeaderboardFragment extends Fragment {
             }
         }
 
-        // 2. If not in Top 20, fetch from server with tie-breaking logic
         FirestoreManager.getDB().collection("playerStats").document(myUid).get()
                 .addOnSuccessListener(doc -> {
                     if (!isAdded() || binding == null || !doc.exists()) return;
@@ -135,12 +129,10 @@ public class LeaderboardFragment extends Fragment {
                         default: myValue = myStats.getKdRatio();
                     }
 
-                    // Count strictly higher
                     FirestoreManager.getDB().collection("playerStats")
                             .whereGreaterThan(currentFilterField, myValue)
                             .count().get(AggregateSource.SERVER)
                             .addOnSuccessListener(higher -> {
-                                // Count ties with lower UID (stable sort)
                                 FirestoreManager.getDB().collection("playerStats")
                                         .whereEqualTo(currentFilterField, myValue)
                                         .whereLessThan("userId", myUid)

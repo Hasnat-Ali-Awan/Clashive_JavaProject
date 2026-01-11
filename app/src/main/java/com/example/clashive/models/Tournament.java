@@ -12,6 +12,7 @@ public class Tournament {
     private String rules;
     private String prizeWinner;
     private String prizeRunnerUp;
+    private int entryFee;
     private String creatorId;
     private String creatorName;
     private int maxPlayers; // or max squads
@@ -31,11 +32,14 @@ public class Tournament {
         this.announcements = new ArrayList<>();
         this.messages = new ArrayList<>();
         this.type = "Solo";
+        this.status = "Open";
+        this.createdAt = new Date();
     }
 
     public Tournament(String id, String title, String description, String mapName, String rules, 
                       String prizeWinner, String prizeRunnerUp, String creatorId, String creatorName, 
                       int maxPlayers, long startTime, String type) {
+        this();
         this.id = id;
         this.title = title;
         this.description = description;
@@ -48,12 +52,6 @@ public class Tournament {
         this.maxPlayers = maxPlayers;
         this.startTime = startTime;
         this.type = type != null ? type : "Solo";
-        this.joinedPlayers = new ArrayList<>();
-        this.joinedSquadIds = new ArrayList<>();
-        this.announcements = new ArrayList<>();
-        this.messages = new ArrayList<>();
-        this.createdAt = new Date();
-        this.status = "Open";
     }
 
     // Getters and Setters
@@ -77,6 +75,9 @@ public class Tournament {
 
     public String getPrizeRunnerUp() { return prizeRunnerUp; }
     public void setPrizeRunnerUp(String prizeRunnerUp) { this.prizeRunnerUp = prizeRunnerUp; }
+
+    public int getEntryFee() { return entryFee; }
+    public void setEntryFee(int entryFee) { this.entryFee = entryFee; }
 
     public String getCreatorId() { return creatorId; }
     public void setCreatorId(String creatorId) { this.creatorId = creatorId; }

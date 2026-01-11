@@ -1,30 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#0F172A">
+    android:background="@drawable/bg_gradient">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="140dp">
 
-        <!-- Profile Section -->
+        <!-- ELITE PROFILE HEADER -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="32dp">
+            android:layout_marginTop="40dp"
+            android:layout_marginBottom="24dp">
+
+            <View
+                android:layout_width="156dp"
+                android:layout_height="156dp"
+                android:background="@drawable/bg_circle_glow"
+                app:layout_constraintTop_toTopOf="@id/ivProfile"
+                app:layout_constraintBottom_toBottomOf="@id/ivProfile"
+                app:layout_constraintStart_toStartOf="@id/ivProfile"
+                app:layout_constraintEnd_toEndOf="@id/ivProfile" />
 
             <de.hdodenhof.circleimageview.CircleImageView
                 android:id="@+id/ivProfile"
-                android:layout_width="130dp"
-                android:layout_height="130dp"
+                android:layout_width="140dp"
+                android:layout_height="140dp"
                 android:src="@drawable/ic_profile"
-                app:civ_border_width="4dp"
-                app:civ_border_color="#38BDF8"
+                app:civ_border_width="3dp"
+                app:civ_border_color="#FFFFFF"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
@@ -37,120 +48,247 @@
                 app:fabSize="mini"
                 app:backgroundTint="#38BDF8"
                 app:tint="#FFFFFF"
+                app:elevation="8dp"
                 app:layout_constraintBottom_toBottomOf="@id/ivProfile"
                 app:layout_constraintEnd_toEndOf="@id/ivProfile" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- Information Card -->
-        <androidx.cardview.widget.CardView
+        <TextView
+            android:id="@+id/tvDisplayUsername"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Soldier Name"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:fontFamily="sans-serif-black" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardBackgroundColor="#2238BDF8"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#4438BDF8">
+
+            <TextView
+                android:id="@+id/tvDisplayBio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp"
+                android:text="Elite Marksman"
+                android:textColor="#38BDF8"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium"
+                android:maxWidth="280dp"
+                android:gravity="center" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- STATS PREVIEW (Linked) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="32dp"
+            android:layout_marginTop="32dp"
+            android:orientation="horizontal"
+            android:weightSum="3">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="LEVEL"
+                    android:textColor="#64748B"
+                    android:textSize="10sp"
+                    android:fontFamily="sans-serif-black" />
+                <TextView
+                    android:id="@+id/tvProfileLevel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:fontFamily="sans-serif-black" />
+            </LinearLayout>
+
+            <View android:layout_width="1dp" android:layout_height="24dp" android:background="#11FFFFFF" android:layout_gravity="center"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="RANK"
+                    android:textColor="#64748B"
+                    android:textSize="10sp"
+                    android:fontFamily="sans-serif-black" />
+                <TextView
+                    android:id="@+id/tvProfileRank"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BRONZE"
+                    android:textColor="#F59E0B"
+                    android:textSize="18sp"
+                    android:fontFamily="sans-serif-black" />
+            </LinearLayout>
+
+            <View android:layout_width="1dp" android:layout_height="24dp" android:background="#11FFFFFF" android:layout_gravity="center"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CREDITS"
+                    android:textColor="#64748B"
+                    android:textSize="10sp"
+                    android:fontFamily="sans-serif-black" />
+                <TextView
+                    android:id="@+id/tvProfileCredits"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#38BDF8"
+                    android:textSize="18sp"
+                    android:fontFamily="sans-serif-black" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvDisplayEmail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="24dp"
+            android:text="soldier@clashive.com"
+            android:textColor="#64748B"
+            android:textSize="12sp" />
+
+        <!-- ACCOUNT SETTINGS -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:layout_marginBottom="12dp"
+            android:text="ELITE COMMAND"
+            android:textColor="#64748B"
+            android:textSize="11sp"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.2" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="#0F172A"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#1E293B">
+            app:strokeWidth="1dp"
+            app:strokeColor="#1AFFFFFF">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:paddingVertical="8dp">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                <RelativeLayout
+                    android:id="@+id/layoutEditProfile"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Username"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8"
-                    app:hintTextColor="#38BDF8">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etUsername"
-                        android:layout_width="match_parent"
+                    android:layout_height="68dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingHorizontal="20dp">
+                    <ImageView
+                        android:id="@+id/icEdit"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_centerVertical="true"
+                        android:src="@android:drawable/ic_menu_edit"
+                        app:tint="#38BDF8" />
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_toEndOf="@id/icEdit"
+                        android:layout_marginStart="16dp"
+                        android:text="Edit Personal Identity"
                         android:textColor="#F8FAFC"
-                        android:inputType="textPersonName" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:textSize="15sp" />
+                </RelativeLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0AFFFFFF" android:layout_marginHorizontal="20dp"/>
+
+                <RelativeLayout
+                    android:id="@+id/layoutSecurity"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:hint="Email Address"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etEmail"
-                        android:layout_width="match_parent"
+                    android:layout_height="68dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingHorizontal="20dp">
+                    <ImageView
+                        android:id="@+id/icSecurity"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_centerVertical="true"
+                        android:src="@android:drawable/ic_lock_idle_lock"
+                        app:tint="#F43F5E" />
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#64748B"
-                        android:enabled="false"
-                        android:inputType="textEmailAddress" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:hint="PUBG ID"
-                    android:textColorHint="#94A3B8"
-                    app:boxStrokeColor="#38BDF8">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPubgId"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_toEndOf="@id/icSecurity"
+                        android:layout_marginStart="16dp"
+                        android:text="Security Protocol"
                         android:textColor="#F8FAFC"
-                        android:inputType="number" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:textSize="15sp" />
+                </RelativeLayout>
 
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
-        <!-- Actions -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnUpdate"
+            android:id="@+id/btnLogout"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="SAVE CHANGES"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:cornerRadius="16dp"
-            android:backgroundTint="#38BDF8" />
+            android:layout_height="64dp"
+            android:layout_marginTop="48dp"
+            android:text="DISCONNECT SESSION"
+            android:textColor="#F8FAFC"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-black"
+            app:cornerRadius="20dp"
+            android:backgroundTint="#0F172A"
+            app:strokeWidth="1dp"
+            app:strokeColor="#334155" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDeleteAccount"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogout"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:text="LOGOUT"
-                android:textColor="#94A3B8"
-                app:strokeColor="#334155"
-                app:cornerRadius="16dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDeleteAccount"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:text="DELETE ACCOUNT"
-                android:textColor="#EF4444"
-                app:cornerRadius="16dp" />
-        </LinearLayout>
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:text="TERMINATE ACCOUNT"
+            android:textColor="#F43F5E"
+            android:textSize="12sp"
+            android:alpha="0.6" />
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

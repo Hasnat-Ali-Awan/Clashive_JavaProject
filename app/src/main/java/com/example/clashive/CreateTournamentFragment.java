@@ -1,6 +1,5 @@
 package com.example.clashive;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -20,32 +19,29 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.bumptech.glide.Glide;
+import com.example.clashive.ai.GroqManager;
 import com.example.clashive.databinding.FragmentCreateTournamentBinding;
 import com.example.clashive.firebase.AuthManager;
 import com.example.clashive.firebase.FirestoreManager;
-import com.example.clashive.models.Tournament;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public class CreateTournamentFragment extends Fragment {
 
     private FragmentCreateTournamentBinding binding;
-    private String tournamentId;
-    private Tournament existingTournament;
-    private String encodedImage;
+    private final GroqManager groqManager = new GroqManager();
+    private String bannerBase64 = "";
 
-    private final String[] PUBG_MAPS = {"Erangel", "Miramar", "Sanhok", "Vikendi", "Livik", "Karakin", "Nusa"};
-    private final String[] TOURNAMENT_TYPES = {"Solo", "Duo", "Squad"};
-
-    private final ActivityResultLauncher<Intent> pickImageLauncher = registerForActivityResult(
+    private final ActivityResultLauncher<Intent> galleryLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
-                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                    Uri imageUri = result.getData().getData();
-                    handleImageSelection(imageUri);
+                if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null) {
+                    processSelectedImage(result.getData().getData());
                 }
             }
     );
@@ -60,144 +56,131 @@ public class CreateTournamentFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
         setupDropdowns();
-
-        if (getArguments() != null) {
-            tournamentId = getArguments().getString("tournamentId");
-            loadTournamentData();
-        }
-
-        binding.layoutBannerSelection.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-            pickImageLauncher.launch(intent);
-        });
-
-        binding.btnSave.setOnClickListener(v -> saveTournament());
-        binding.btnCancel.setOnClickListener(v -> getParentFragmentManager().popBackStack());
-    }
-
-    private void handleImageSelection(Uri uri) {
-        try {
-            InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
-            Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
-            binding.ivSelectedBanner.setImageBitmap(bitmap);
-            binding.layoutPlaceholder.setVisibility(View.GONE);
-            encodedImage = encodeImage(bitmap);
-        } catch (Exception e) {
-            Toast.makeText(getContext(), "Error picking image", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private String encodeImage(Bitmap bitmap) {
-        int previewWidth = 640;
-        int previewHeight = bitmap.getHeight() * previewWidth / bitmap.getWidth();
-        Bitmap previewBitmap = Bitmap.createScaledBitmap(bitmap, previewWidth, previewHeight, false);
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        previewBitmap.compress(Bitmap.CompressFormat.JPEG, 50, byteArrayOutputStream);
-        byte[] bytes = byteArrayOutputStream.toByteArray();
-        return Base64.encodeToString(bytes, Base64.DEFAULT);
+        setupClickListeners();
     }
 
     private void setupDropdowns() {
-        ArrayAdapter<String> mapAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, PUBG_MAPS);
+        String[] modes = {"Solo", "Duo", "Squad"};
+        ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, modes);
+        binding.autoCompleteType.setAdapter(modeAdapter);
+
+        String[] maps = {"Erangel", "Miramar", "Sanhok", "Vikendi", "Livik"};
+        ArrayAdapter<String> mapAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, maps);
         binding.autoCompleteMap.setAdapter(mapAdapter);
-
-        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, TOURNAMENT_TYPES);
-        binding.autoCompleteType.setAdapter(typeAdapter);
-        binding.autoCompleteType.setText(TOURNAMENT_TYPES[0], false);
     }
 
-    private void loadTournamentData() {
-        FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (binding == null) return;
-                    existingTournament = documentSnapshot.toObject(Tournament.class);
-                    if (existingTournament != null) {
-                        binding.tvFormTitle.setText("EDIT TOURNAMENT");
-                        binding.etTitle.setText(existingTournament.getTitle());
-                        binding.etDescription.setText(existingTournament.getDescription());
-                        binding.etMaxPlayers.setText(String.valueOf(existingTournament.getMaxPlayers()));
-                        binding.autoCompleteMap.setText(existingTournament.getMapName(), false);
-                        binding.autoCompleteType.setText(existingTournament.getType(), false);
-                        binding.etRules.setText(existingTournament.getRules());
-                        binding.etPrizeWinner.setText(existingTournament.getPrizeWinner());
-                        binding.etPrizeRunnerUp.setText(existingTournament.getPrizeRunnerUp());
-                        
-                        if (existingTournament.getBannerUrl() != null && !existingTournament.getBannerUrl().isEmpty()) {
-                            binding.layoutPlaceholder.setVisibility(View.GONE);
-                            byte[] decodedBytes = Base64.decode(existingTournament.getBannerUrl(), Base64.DEFAULT);
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
-                            binding.ivSelectedBanner.setImageBitmap(bitmap);
-                            encodedImage = existingTournament.getBannerUrl();
-                        }
-                        
-                        binding.btnSave.setText("UPDATE TOURNAMENT");
-                    }
-                });
+    private void setupClickListeners() {
+        binding.layoutBannerSelection.setOnClickListener(v -> openGallery());
+        binding.btnSave.setOnClickListener(v -> createTournament());
+
+        // Optimized In-Box AI Generation Listeners
+        binding.layoutTitle.setEndIconOnClickListener(v -> generateAITitle());
+        binding.layoutRules.setEndIconOnClickListener(v -> generateAIRules());
+        binding.layoutDescription.setEndIconOnClickListener(v -> generateAIDesc());
     }
 
-    private void saveTournament() {
+    private void openGallery() {
+        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        galleryLauncher.launch(intent);
+    }
+
+    private void processSelectedImage(Uri uri) {
+        try {
+            InputStream is = requireContext().getContentResolver().openInputStream(uri);
+            Bitmap bitmap = BitmapFactory.decodeStream(is);
+            Bitmap resized = Bitmap.createScaledBitmap(bitmap, 800, 450, true);
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            resized.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+            bannerBase64 = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT);
+            binding.ivSelectedBanner.setImageBitmap(resized);
+            binding.layoutPlaceholder.setVisibility(View.GONE);
+        } catch (Exception e) {
+            Toast.makeText(getContext(), "Failed to load image", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void generateAITitle() {
+        String mode = binding.autoCompleteType.getText().toString();
+        Toast.makeText(getContext(), "AI Summons Title...", Toast.LENGTH_SHORT).show();
+        groqManager.generateTournamentTitle(mode, new GroqManager.GroqCallback() {
+            @Override
+            public void onSuccess(String response) {
+                if (isAdded()) requireActivity().runOnUiThread(() -> binding.etTitle.setText(response));
+            }
+            @Override public void onFailure(Exception e) {}
+        });
+    }
+
+    private void generateAIRules() {
+        String title = binding.etTitle.getText().toString();
+        String mode = binding.autoCompleteType.getText().toString();
+        if (title.isEmpty()) { Toast.makeText(getContext(), "Enter Title First", Toast.LENGTH_SHORT).show(); return; }
+        
+        Toast.makeText(getContext(), "AI Drafting Rules...", Toast.LENGTH_SHORT).show();
+        groqManager.generateTournamentRules(title, mode, "", new GroqManager.GroqCallback() {
+            @Override
+            public void onSuccess(String response) {
+                if (isAdded()) requireActivity().runOnUiThread(() -> binding.etRules.setText(response));
+            }
+            @Override public void onFailure(Exception e) {}
+        });
+    }
+
+    private void generateAIDesc() {
+        String title = binding.etTitle.getText().toString();
+        String mode = binding.autoCompleteType.getText().toString();
+        if (title.isEmpty()) { Toast.makeText(getContext(), "Enter Title First", Toast.LENGTH_SHORT).show(); return; }
+        
+        Toast.makeText(getContext(), "AI Writing Description...", Toast.LENGTH_SHORT).show();
+        groqManager.generateTournamentDescription(title, mode, new GroqManager.GroqCallback() {
+            @Override
+            public void onSuccess(String response) {
+                if (isAdded()) requireActivity().runOnUiThread(() -> binding.etDescription.setText(response));
+            }
+            @Override public void onFailure(Exception e) {}
+        });
+    }
+
+    private void createTournament() {
         String title = binding.etTitle.getText().toString().trim();
-        String description = binding.etDescription.getText().toString().trim();
-        String mapName = binding.autoCompleteMap.getText().toString().trim();
-        String type = binding.autoCompleteType.getText().toString().trim();
-        String maxPlayersStr = binding.etMaxPlayers.getText().toString().trim();
         String rules = binding.etRules.getText().toString().trim();
-        String prizeWinner = binding.etPrizeWinner.getText().toString().trim();
-        String prizeRunnerUp = binding.etPrizeRunnerUp.getText().toString().trim();
+        String desc = binding.etDescription.getText().toString().trim();
+        String mode = binding.autoCompleteType.getText().toString();
+        String map = binding.autoCompleteMap.getText().toString();
+        String maxPlayers = binding.etMaxPlayers.getText().toString().trim();
+        String fee = binding.etEntryFee.getText().toString().trim();
+        String prize = binding.etPrizeWinner.getText().toString().trim();
 
-        if (title.isEmpty() || mapName.isEmpty() || maxPlayersStr.isEmpty() || prizeWinner.isEmpty() || type.isEmpty()) {
-            Toast.makeText(getContext(), "Title, Type, Map, Players and Winner Prize are required", Toast.LENGTH_SHORT).show();
+        if (title.isEmpty() || fee.isEmpty() || prize.isEmpty() || maxPlayers.isEmpty()) {
+            Toast.makeText(getContext(), "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        int maxPlayers = Integer.parseInt(maxPlayersStr);
-        String currentUid = AuthManager.getAuth().getUid();
-        String creatorName = "Organizer";
-        if (AuthManager.getAuth().getCurrentUser() != null && AuthManager.getAuth().getCurrentUser().getDisplayName() != null) {
-            creatorName = AuthManager.getAuth().getCurrentUser().getDisplayName();
-        }
+        String tournamentId = UUID.randomUUID().toString();
+        Map<String, Object> t = new HashMap<>();
+        t.put("id", tournamentId);
+        t.put("creatorId", AuthManager.getAuth().getUid());
+        t.put("title", title);
+        t.put("type", mode);
+        t.put("mapName", map);
+        t.put("rules", rules);
+        t.put("description", desc);
+        t.put("bannerUrl", bannerBase64);
+        t.put("maxPlayers", Integer.parseInt(maxPlayers));
+        t.put("entryFee", Integer.parseInt(fee));
+        t.put("prizeWinner", prize);
+        t.put("status", "Open");
+        t.put("createdAt", new Date());
 
-        if (tournamentId == null) {
-            String newId = UUID.randomUUID().toString();
-            Tournament tournament = new Tournament(newId, title, description, mapName, rules, prizeWinner, prizeRunnerUp, currentUid, creatorName, maxPlayers, System.currentTimeMillis(), type);
-            tournament.setBannerUrl(encodedImage);
-            
-            FirestoreManager.getDB().collection("tournaments").document(newId)
-                    .set(tournament)
-                    .addOnSuccessListener(aVoid -> {
-                        if (isAdded()) {
-                            Toast.makeText(getContext(), "Tournament Created!", Toast.LENGTH_SHORT).show();
-                            getParentFragmentManager().popBackStack();
-                        }
-                    });
-        } else {
-            existingTournament.setTitle(title);
-            existingTournament.setDescription(description);
-            existingTournament.setMapName(mapName);
-            existingTournament.setType(type);
-            existingTournament.setMaxPlayers(maxPlayers);
-            existingTournament.setRules(rules);
-            existingTournament.setPrizeWinner(prizeWinner);
-            existingTournament.setPrizeRunnerUp(prizeRunnerUp);
-            existingTournament.setBannerUrl(encodedImage);
-
-            FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                    .set(existingTournament)
-                    .addOnSuccessListener(aVoid -> {
-                        if (isAdded()) {
-                            Toast.makeText(getContext(), "Tournament Updated!", Toast.LENGTH_SHORT).show();
-                            getParentFragmentManager().popBackStack();
-                        }
-                    });
-        }
+        binding.btnSave.setEnabled(false);
+        FirestoreManager.getDB().collection("tournaments").document(tournamentId).set(t)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(getContext(), "Published!", Toast.LENGTH_SHORT).show();
+                    requireActivity().getSupportFragmentManager().popBackStack();
+                });
     }
 
     @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
-    }
+    public void onDestroyView() { super.onDestroyView(); binding = null; }
 }

@@ -2,10 +2,11 @@ package com.example.clashive;
 
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -26,15 +27,21 @@ public class HomeActivity extends AppCompatActivity {
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        binding.getRoot().setOnApplyWindowInsetsListener((v, insets) -> {
-            WindowInsetsCompat insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets);
-            int statusBarHeight = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars()).top;
-            
-            View spacer = binding.statusBarSpacer;
-            ViewGroup.LayoutParams params = spacer.getLayoutParams();
-            params.height = statusBarHeight;
-            spacer.setLayoutParams(params);
-            
+        // Handle Top Insets (Notch/Status Bar) for the AppBar
+        ViewCompat.setOnApplyWindowInsetsListener(binding.appBar, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(0, systemBars.top, 0, 0);
+            return insets;
+        });
+
+        // Handle Bottom Insets (Navigation Bar) for the NavCard
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navCard, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            // Adjust margin to sit above the system navigation bar
+            androidx.constraintlayout.widget.ConstraintLayout.LayoutParams params = 
+                (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) v.getLayoutParams();
+            params.bottomMargin = systemBars.bottom + 24 * (int) getResources().getDisplayMetrics().density;
+            v.setLayoutParams(params);
             return insets;
         });
 
@@ -43,21 +50,19 @@ public class HomeActivity extends AppCompatActivity {
         setupNotifications();
 
         if (savedInstanceState == null) {
+            // Updated: Default load without toolbar if needed, but fragment is correctly constrained
             loadFragment(new HomeFragment(), "Clashive", false);
         }
     }
 
     private void setupNotifications() {
-        binding.ivNotifications.setOnClickListener(v -> {
-            loadFragment(new NotificationsFragment(), "Notifications", true);
-        });
+        binding.ivNotifications.setOnClickListener(v -> loadFragment(new NotificationsFragment(), "Notifications", true));
     }
 
     private void setupNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             
-            // Clear the backstack when switching tabs
             getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
 
             if (itemId == R.id.nav_home) {
@@ -89,6 +94,7 @@ public class HomeActivity extends AppCompatActivity {
                 .commit();
         
         binding.tvToolbarTitle.setText(title);
+        // The fragment container starts below appBar, so we just toggle visibility
         binding.appBar.setVisibility(showToolbar ? View.VISIBLE : View.GONE);
     }
 
