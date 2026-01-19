@@ -93,17 +93,15 @@ public class TournamentRepository {
         squad.addMember(currentUser.getUid(), currentUser.getUsername());
 
         FirestoreManager.getDB().collection("squads").document(squadId).set(squad)
-                .addOnSuccessListener(aVoid -> {
-                    FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                            .update("joinedSquadIds", FieldValue.arrayUnion(squadId),
-                                    "joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
-                            .addOnSuccessListener(v -> {
-                                sendNotification(currentUser.getUid(), "Team Created",
-                                        "Your squad \"" + name + "\" is ready for " + tournamentTitle,
-                                        "TOURNAMENT_JOIN", tournamentId);
-                                callback.onSquadCreated(squadId);
-                            });
-                })
+                .addOnSuccessListener(aVoid -> FirestoreManager.getDB().collection("tournaments").document(tournamentId)
+                        .update("joinedSquadIds", FieldValue.arrayUnion(squadId),
+                                "joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
+                        .addOnSuccessListener(v -> {
+                            sendNotification(currentUser.getUid(), "Team Created",
+                                    "Your squad \"" + name + "\" is ready for " + tournamentTitle,
+                                    "TOURNAMENT_JOIN", tournamentId);
+                            callback.onSquadCreated(squadId);
+                        }))
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
@@ -135,16 +133,14 @@ public class TournamentRepository {
         FirestoreManager.getDB().collection("squads").document(code)
                 .update("memberIds", FieldValue.arrayUnion(currentUser.getUid()),
                         "memberNames", FieldValue.arrayUnion(currentUser.getUsername()))
-                .addOnSuccessListener(aVoid -> {
-                    FirestoreManager.getDB().collection("tournaments").document(tournamentId)
-                            .update("joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
-                            .addOnSuccessListener(v -> {
-                                sendNotification(currentUser.getUid(), "Joined Team",
-                                        "You joined team \"" + teamName + "\" for " + tournamentTitle,
-                                        "TOURNAMENT_JOIN", tournamentId);
-                                callback.onSuccess();
-                            });
-                })
+                .addOnSuccessListener(aVoid -> FirestoreManager.getDB().collection("tournaments").document(tournamentId)
+                        .update("joinedPlayers", FieldValue.arrayUnion(currentUser.getUid()))
+                        .addOnSuccessListener(v -> {
+                            sendNotification(currentUser.getUid(), "Joined Team",
+                                    "You joined team \"" + teamName + "\" for " + tournamentTitle,
+                                    "TOURNAMENT_JOIN", tournamentId);
+                            callback.onSuccess();
+                        }))
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 

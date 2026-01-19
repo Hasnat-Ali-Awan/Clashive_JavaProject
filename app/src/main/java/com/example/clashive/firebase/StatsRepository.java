@@ -9,9 +9,6 @@ import com.example.clashive.models.PlayerStats;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class StatsRepository {
     private static final String TAG = "StatsRepository";
     private static StatsRepository instance;
@@ -134,17 +131,15 @@ public class StatsRepository {
         db.collection("playerStats")
                 .whereGreaterThan(field, value)
                 .count().get(com.google.firebase.firestore.AggregateSource.SERVER)
-                .addOnSuccessListener(higher -> {
-                    db.collection("playerStats")
-                            .whereEqualTo(field, value)
-                            .whereLessThan("userId", userId)
-                            .count().get(com.google.firebase.firestore.AggregateSource.SERVER)
-                            .addOnSuccessListener(ties -> {
-                                int rank = (int) (higher.getCount() + ties.getCount() + 1);
-                                callback.onSuccess(rank);
-                            })
-                            .addOnFailureListener(e -> callback.onError(e.getMessage()));
-                })
+                .addOnSuccessListener(higher -> db.collection("playerStats")
+                        .whereEqualTo(field, value)
+                        .whereLessThan("userId", userId)
+                        .count().get(com.google.firebase.firestore.AggregateSource.SERVER)
+                        .addOnSuccessListener(ties -> {
+                            int rank = (int) (higher.getCount() + ties.getCount() + 1);
+                            callback.onSuccess(rank);
+                        })
+                        .addOnFailureListener(e -> callback.onError(e.getMessage())))
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 

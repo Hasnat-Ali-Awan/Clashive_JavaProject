@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.clashive.models.User;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class UserRepository {
@@ -36,9 +35,7 @@ public class UserRepository {
                         userLiveData.setValue(null);
                     }
                 })
-                .addOnFailureListener(e -> {
-                    userLiveData.setValue(null);
-                });
+                .addOnFailureListener(e -> userLiveData.setValue(null));
 
         return userLiveData;
     }
@@ -64,9 +61,7 @@ public class UserRepository {
         db.collection("users")
                 .whereEqualTo("username", username)
                 .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    existsLiveData.setValue(!querySnapshot.isEmpty());
-                })
+                .addOnSuccessListener(querySnapshot -> existsLiveData.setValue(!querySnapshot.isEmpty()))
                 .addOnFailureListener(e -> existsLiveData.setValue(false));
 
         return existsLiveData;

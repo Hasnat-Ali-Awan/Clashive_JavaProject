@@ -2,6 +2,7 @@
 agp = "8.0.0"
 kotlin = "1.8.20"
 junit = "4.13.2"
+navigationRuntime = "2.9.6"
 
 [libraries]
 # AndroidX Libraries
@@ -15,6 +16,7 @@ androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefre
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-test-junit = { module = "androidx.test.ext:junit", version = "1.1.5" }
 androidx-test-espresso = { module = "androidx.test.espresso:espresso-core", version = "3.5.1" }
+androidx-navigation-runtime = { group = "androidx.navigation", name = "navigation-runtime", version.ref = "navigationRuntime" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
